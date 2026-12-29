@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "Andika";
+  src: url("/fonts/andika.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Andika";
+  src: url("/fonts/andika_bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Scheherazade New";
+  src: url("/fonts/scheherazade.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --latar: #f6f9fc;
+  --kad: #ffffff;
+  --dakwat: #0d253d;
+  --pudar: #273951;
+  --ralat: #a8123f;
+  --utama: #4434d4;
+  --atas-utama: #ffffff;
+  --lembut: #e8e8fd;
+  --atas-lembut: #2e2b8c;
+  --garis: #c3d3e4;
+  --fajar: #f5e9d4;
+  --atas-fajar: #0d253d;
+  --senja: #ffbe98;
+  --atas-senja: #0d253d;
+  --malam: #1c1e54;
+  --aktif: #ffbe98;
+  --atas-aktif: #0d253d;
+}
+
+.dark {
+  --latar: #0d253d;
+  --kad: #14304b;
+  --dakwat: #f6f9fc;
+  --pudar: #c9d5e3;
+  --ralat: #ffb3c7;
+  --utama: #b9b9f9;
+  --atas-utama: #0d253d;
+  --lembut: #2a2d6b;
+  --atas-lembut: #dcdcff;
+  --garis: #4a6079;
+  --fajar: #5c4520;
+  --atas-fajar: #f5e9d4;
+  --senja: #7a3420;
+  --atas-senja: #ffffff;
+  --malam: #1c1e54;
+  --aktif: #ffbe98;
+  --atas-aktif: #0d253d;
+}
+
+html,
+body {
+  background-color: var(--latar);
+  color: var(--dakwat);
+  font-family: "Andika", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  padding: 0;
+}
+
+.font-arab {
+  font-family: "Scheherazade New", serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
