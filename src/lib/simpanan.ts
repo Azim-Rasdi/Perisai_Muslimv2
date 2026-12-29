@@ -37,8 +37,20 @@ export interface Tetap {
   minit: number;
 }
 
-export const SKALA = [1, 1.2, 1.4, 1.65, 1.9, 2.2, 2.5] as const;
-export const SAIZ_ASAL = 1;
+export const SKALA = [0.75, 0.88, 1, 1.2, 1.4, 1.65, 1.9, 2.2, 2.5] as const;
+export const SAIZ_ASAL = 3;
+
+/** Senarai saiz sehingga versi 1.3.2, yang menyimpan kedudukan dan bukan skala. */
+const SKALA_LAMA = [1, 1.2, 1.4, 1.65, 1.9, 2.2, 2.5];
+
+/** Skala disimpan sebagai nilai supaya saiz pengguna kekal walaupun senarai SKALA berubah. */
+function bacaTahapSaiz(): number {
+  const lama = bacaJson<unknown>('saiz', null);
+  const asal = typeof lama === 'number' ? SKALA_LAMA[Math.trunc(lama)] : undefined;
+  const skala = bacaJson<unknown>('skala', asal ?? SKALA[SAIZ_ASAL]);
+  const tahap = SKALA.findIndex((x) => x === skala);
+  return tahap === -1 ? SAIZ_ASAL : tahap;
+}
 
 const PREFIX = 'perisai:';
 const KIRAAN_PREFIX = 'kiraan/';
@@ -117,8 +129,7 @@ export class Simpanan {
   constructor(hariIni: () => string = tarikhHariIni) {
     this.hariIni = hariIni;
 
-    const saizRaw = bacaJson<number>('saiz', SAIZ_ASAL);
-    this.tahapSaiz = Math.max(0, Math.min(SKALA.length - 1, Number.isFinite(saizRaw) ? Math.trunc(saizRaw) : SAIZ_ASAL));
+    this.tahapSaiz = bacaTahapSaiz();
 
     const modRaw = bacaJson<string | null>('mod', null);
     this.mod = Object.values(ModPaparan).includes(modRaw as ModPaparan)
@@ -176,7 +187,7 @@ export class Simpanan {
     const baru = Math.max(0, Math.min(SKALA.length - 1, this.tahapSaiz + langkah));
     if (baru === this.tahapSaiz) return;
     this.tahapSaiz = baru;
-    tulisJson('saiz', baru);
+    tulisJson('skala', SKALA[baru]);
     this.emit();
   }
 
