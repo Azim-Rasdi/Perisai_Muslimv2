@@ -35,7 +35,9 @@ interface TetapanProps {
 }
 
 function TajukSeksyen({ teks }: { teks: string }) {
-  return <h2 className="text-[28px] leading-[35px] font-bold text-[var(--utama)]">{teks}</h2>;
+  return (
+    <h2 className="font-display text-[15px] font-semibold text-[var(--pudar)] px-1">{teks}</h2>
+  );
 }
 
 export function Tetapan({ s, km, kembali, tentang }: TetapanProps) {
@@ -62,118 +64,149 @@ export function Tetapan({ s, km, kembali, tentang }: TetapanProps) {
           : null;
 
   return (
-    <Halaman kembali={kembali} saiz={s}>
-      <div className="p-4 pb-8 flex flex-col gap-4">
-        <TajukSeksyen teks="Saiz tulisan" />
-        <p className="text-[20px] leading-[29px] text-[var(--dakwat)]">
-          Tekan A− atau A+ di atas. Beginilah rupa tulisan semasa membaca:
-        </p>
-        <Kad>
-          <div className="p-3.5 flex flex-col gap-2">
-            <TeksArab teks="بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ" skala={s.skala} />
-            <p
-              className="text-[var(--dakwat)]"
-              style={{
-                fontSize: `${18 * s.skala}px`,
-                lineHeight: `${27 * s.skala}px`,
-              }}
-            >
-              Dengan nama Allah
-            </p>
-          </div>
-        </Kad>
+    <Halaman kembali={kembali} saiz={s} tajukBar="Tetapan" maxWidthClass="max-w-5xl">
+      <div className="px-4 sm:px-6 pt-6 pb-12 flex flex-col gap-6">
+        <h1 className="font-display text-[28px] sm:text-[34px] leading-tight font-bold text-[var(--dakwat)]">
+          Tetapan
+        </h1>
 
-        <TajukSeksyen teks="Mod paparan" />
-        <Kad>
-          {senaraiMod.map((m, i) => (
-            <div key={m}>
-              {i > 0 && <GarisBaris />}
-              <BarisPilihan
-                teks={TAJUK_MOD[m]}
-                dipilih={s.mod === m}
-                pilih={() => s.tetapkanMod(m)}
-              />
-            </div>
-          ))}
-        </Kad>
+        {km.baharu && <KadVersiBaharu k={km.baharu} />}
 
-        <TajukSeksyen teks="Kelajuan rakaman" />
-        <Kad>
-          <BarisPilihan teks="Biasa" dipilih={!s.perlahan} pilih={() => s.tetapkanPerlahan(false)} />
-          <GarisBaris />
-          <BarisPilihan
-            teks="Perlahan"
-            dipilih={s.perlahan}
-            pilih={() => s.tetapkanPerlahan(true)}
-          />
-        </Kad>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          {/* Lajur Kiri: Saiz tulisan, Mod paparan, Kelajuan */}
+          <div className="flex flex-col gap-6">
+            <section className="flex flex-col gap-2.5">
+              <TajukSeksyen teks="Saiz tulisan" />
+              <Kad>
+                <div className="p-5 flex flex-col gap-3">
+                  <p className="text-[15px] text-[var(--pudar)]">
+                    Tekan A− atau A+ di atas untuk melihat pratonton bacaan:
+                  </p>
+                  <div className="pt-2">
+                    <TeksArab teks="بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ" skala={s.skala} />
+                    <p
+                      className="text-[var(--dakwat)] mt-2"
+                      style={{
+                        fontSize: `${18 * s.skala}px`,
+                        lineHeight: `${27 * s.skala}px`,
+                      }}
+                    >
+                      Dengan nama Allah
+                    </p>
+                  </div>
+                </div>
+              </Kad>
+            </section>
 
-        <TajukSeksyen teks="Peringatan harian" />
-        {!boleh && Object.values(s.peringatan).some((t) => t.hidup) && (
-          <div className="flex flex-col gap-3">
-            <p className="text-[20px] leading-[29px] text-[var(--ralat)]">
-              Pelayar ini belum membenarkan pemberitahuan. Tekan butang di bawah atau benarkan
-              pemberitahuan pada tetapan pelayar untuk Perisai Muslim.
-            </p>
-            <Butang
-              teks="Benarkan pemberitahuan"
-              tekan={async () => {
-                const dibenar = await mintaKebenaranPemberitahuan();
-                setBoleh(dibenar || bolehMaklum());
-              }}
-              className="w-full"
-            />
-          </div>
-        )}
-        <Kad>
-          {senaraiWaktu.map((w, idx) => {
-            const t = s.peringatan[w];
-            const info = WAKTU_INFO[w];
-            const geser = (d: number) =>
-              ubahPeringatan(w, { ...t, minit: (t.minit + d + 1440) % 1440 });
-            return (
-              <div key={w}>
-                {idx > 0 && <GarisBaris />}
-                <BarisSuis
-                  teks={info.tajuk}
-                  hidup={t.hidup}
-                  tukar={(hidup) => ubahPeringatan(w, { ...t, hidup })}
-                />
-                {t.hidup && (
-                  <div className="px-3.5 pb-3.5 flex items-center gap-2">
-                    <Butang
-                      teks="−"
-                      tekan={() => geser(-15)}
-                      ariaLabel="Awalkan 15 minit"
-                      penuh={false}
-                      className="min-w-[60px]"
-                    />
-                    <span className="flex-1 text-center text-[20px] leading-[26px] font-bold tabular-nums text-[var(--dakwat)]">
-                      {masaMelayu(t.minit)}
-                    </span>
-                    <Butang
-                      teks="+"
-                      tekan={() => geser(15)}
-                      ariaLabel="Lewatkan 15 minit"
-                      penuh={false}
-                      className="min-w-[60px]"
+            <section className="flex flex-col gap-2.5">
+              <TajukSeksyen teks="Mod paparan" />
+              <Kad>
+                {senaraiMod.map((m, i) => (
+                  <div key={m}>
+                    {i > 0 && <GarisBaris />}
+                    <BarisPilihan
+                      teks={TAJUK_MOD[m]}
+                      dipilih={s.mod === m}
+                      pilih={() => s.tetapkanMod(m)}
                     />
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </Kad>
+                ))}
+              </Kad>
+            </section>
 
-        <TajukSeksyen teks="Versi" />
-        {km.baharu && <KadVersiBaharu k={km.baharu} />}
-        <Kad>
-          <IsiBaris teks={`Versi ${km.versi}`} nota={notaVersi} />
-          <GarisBaris />
-          <BarisPergi teks="Semak versi baharu" tekan={() => void km.semak()} />
-          <GarisBaris />
-          <BarisPergi teks="Tentang aplikasi ini" tekan={tentang} />
-        </Kad>
+            <section className="flex flex-col gap-2.5">
+              <TajukSeksyen teks="Kelajuan rakaman" />
+              <Kad>
+                <BarisPilihan
+                  teks="Biasa"
+                  dipilih={!s.perlahan}
+                  pilih={() => s.tetapkanPerlahan(false)}
+                />
+                <GarisBaris />
+                <BarisPilihan
+                  teks="Perlahan"
+                  dipilih={s.perlahan}
+                  pilih={() => s.tetapkanPerlahan(true)}
+                />
+              </Kad>
+            </section>
+          </div>
+
+          {/* Lajur Kanan: Peringatan harian & Versi */}
+          <div className="flex flex-col gap-6">
+            <section className="flex flex-col gap-2.5">
+              <TajukSeksyen teks="Peringatan harian" />
+              {!boleh && Object.values(s.peringatan).some((t) => t.hidup) && (
+                <Kad sempadan="var(--ralat)" tebal={1}>
+                  <div className="p-4 flex flex-col gap-3">
+                    <p className="text-[15px] leading-relaxed text-[var(--ralat)]">
+                      Pelayar ini belum membenarkan pemberitahuan. Tekan butang di bawah atau
+                      benarkan pemberitahuan pada tetapan pelayar untuk Perisai Muslim.
+                    </p>
+                    <Butang
+                      teks="Benarkan pemberitahuan"
+                      tekan={async () => {
+                        const dibenar = await mintaKebenaranPemberitahuan();
+                        setBoleh(dibenar || bolehMaklum());
+                      }}
+                      className="w-full"
+                    />
+                  </div>
+                </Kad>
+              )}
+              <Kad>
+                {senaraiWaktu.map((w, idx) => {
+                  const t = s.peringatan[w];
+                  const info = WAKTU_INFO[w];
+                  const geser = (d: number) =>
+                    ubahPeringatan(w, { ...t, minit: (t.minit + d + 1440) % 1440 });
+                  return (
+                    <div key={w}>
+                      {idx > 0 && <GarisBaris />}
+                      <BarisSuis
+                        teks={info.tajuk}
+                        hidup={t.hidup}
+                        tukar={(hidup) => ubahPeringatan(w, { ...t, hidup })}
+                      />
+                      {t.hidup && (
+                        <div className="px-4 pb-4 flex items-center gap-2">
+                          <Butang
+                            teks="−"
+                            tekan={() => geser(-15)}
+                            ariaLabel="Awalkan 15 minit"
+                            penuh={false}
+                            className="min-w-[54px] min-h-[48px]"
+                          />
+                          <span className="font-display flex-1 text-center text-[17px] font-bold tabular-nums text-[var(--dakwat)]">
+                            {masaMelayu(t.minit)}
+                          </span>
+                          <Butang
+                            teks="+"
+                            tekan={() => geser(15)}
+                            ariaLabel="Lewatkan 15 minit"
+                            penuh={false}
+                            className="min-w-[54px] min-h-[48px]"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </Kad>
+            </section>
+
+            <section className="flex flex-col gap-2.5">
+              <TajukSeksyen teks="Versi &amp; Maklumat" />
+              <Kad>
+                <IsiBaris teks={`Versi ${km.versi}`} nota={notaVersi} />
+                <GarisBaris />
+                <BarisPergi teks="Semak versi baharu" tekan={() => void km.semak()} />
+                <GarisBaris />
+                <BarisPergi teks="Tentang aplikasi ini" tekan={tentang} />
+              </Kad>
+            </section>
+          </div>
+        </div>
       </div>
     </Halaman>
   );
@@ -191,21 +224,27 @@ const PERENGGAN_TENTANG = [
 
 export function Tentang({ s, kembali }: { s: Simpanan; kembali: () => void }) {
   return (
-    <Halaman kembali={kembali} saiz={s}>
-      <div className="p-4 pb-8 flex flex-col gap-4">
-        <TajukSeksyen teks="Tentang aplikasi ini" />
-        {PERENGGAN_TENTANG.map((p, i) => (
-          <p
-            key={i}
-            className="text-[var(--dakwat)]"
-            style={{
-              fontSize: `${18 * s.skala}px`,
-              lineHeight: `${27 * s.skala}px`,
-            }}
-          >
-            {p}
-          </p>
-        ))}
+    <Halaman kembali={kembali} saiz={s} tajukBar="Tentang aplikasi" maxWidthClass="max-w-3xl">
+      <div className="px-4 sm:px-6 pt-6 pb-12 flex flex-col gap-5">
+        <h1 className="font-display text-[28px] sm:text-[34px] leading-tight font-bold text-[var(--dakwat)]">
+          Tentang aplikasi ini
+        </h1>
+        <Kad>
+          <div className="p-6 sm:p-8 flex flex-col gap-4">
+            {PERENGGAN_TENTANG.map((p, i) => (
+              <p
+                key={i}
+                className="text-[var(--dakwat)]"
+                style={{
+                  fontSize: `${18 * s.skala}px`,
+                  lineHeight: `${28 * s.skala}px`,
+                }}
+              >
+                {p}
+              </p>
+            ))}
+          </div>
+        </Kad>
       </div>
     </Halaman>
   );

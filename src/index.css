@@ -26,57 +26,96 @@
 }
 
 :root {
-  --latar: #f6f9fc;
-  --kad: #ffffff;
-  --dakwat: #0d253d;
-  --pudar: #273951;
-  --ralat: #a8123f;
-  --utama: #4434d4;
+  --latar: #ffffff;
+  --kad: #f9f9f8;
+  --dakwat: #000000;
+  --pudar: #31302e;
+  --halus: #615d59;
+  --ralat: #d42f1c;
+  --utama: #0075de;
+  --utama-hover: #005bab;
   --atas-utama: #ffffff;
-  --lembut: #e8e8fd;
-  --atas-lembut: #2e2b8c;
-  --garis: #c3d3e4;
-  --fajar: #f5e9d4;
-  --atas-fajar: #0d253d;
-  --senja: #ffbe98;
-  --atas-senja: #0d253d;
-  --malam: #1c1e54;
-  --aktif: #ffbe98;
-  --atas-aktif: #0d253d;
+  --lembut: #efefee;
+  --atas-lembut: #005bab;
+  --garis: #e0e0e0;
+  --ring: #0075de;
+  --aktif: #f2f9ff;
+  --atas-aktif: #000000;
+  --fajar: #faf0df;
+  --atas-fajar: #291f12;
+  --senja: #fce4d6;
+  --atas-senja: #331912;
+  --malam: #171d3b;
+  --r-btn: 4px;
+  --r-card: 8px;
+  --r-input: 5px;
+  --rx-shadow-card:
+    rgba(0, 0, 0, 0.01) 0px 0.175px 1.041px 0px,
+    rgba(0, 0, 0, 0.02) 0px 0.8px 2.925px 0px,
+    rgba(0, 0, 0, 0.027) 0px 2.025px 7.847px 0px,
+    rgba(0, 0, 0, 0.04) 0px 4px 18px 0px;
 }
 
 .dark {
-  --latar: #0d253d;
-  --kad: #14304b;
-  --dakwat: #f6f9fc;
-  --pudar: #c9d5e3;
-  --ralat: #ffb3c7;
-  --utama: #b9b9f9;
-  --atas-utama: #0d253d;
-  --lembut: #2a2d6b;
-  --atas-lembut: #dcdcff;
-  --garis: #4a6079;
-  --fajar: #5c4520;
-  --atas-fajar: #f5e9d4;
-  --senja: #7a3420;
-  --atas-senja: #ffffff;
-  --malam: #1c1e54;
-  --aktif: #ffbe98;
-  --atas-aktif: #0d253d;
+  --latar: #090f16;
+  --kad: #181d24;
+  --dakwat: #f5f9fe;
+  --pudar: #9ba0a6;
+  --halus: #9ba0a6;
+  --ralat: #f64932;
+  --utama: #0080f2;
+  --utama-hover: #2495f7;
+  --atas-utama: #0b0b0c;
+  --lembut: #242930;
+  --atas-lembut: #62aef0;
+  --garis: #30353b;
+  --ring: #0075de;
+  --aktif: #162638;
+  --atas-aktif: #f5f9fe;
+  --fajar: #181d24;
+  --atas-fajar: #f5f9fe;
+  --senja: #181d24;
+  --atas-senja: #f5f9fe;
+  --malam: #181d24;
+  --r-btn: 4px;
+  --r-card: 8px;
+  --r-input: 5px;
+  --rx-shadow-card: none;
 }
 
 html,
 body {
   background-color: var(--latar);
   color: var(--dakwat);
-  font-family: "Andika", sans-serif;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   margin: 0;
   padding: 0;
 }
 
+.font-display {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.font-prose {
+  font-family: "Andika", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+}
+
 .font-arab {
   font-family: "Scheherazade New", serif;
+}
+
+.rx-card-surface {
+  background-color: var(--kad);
+  border: 1px solid var(--garis);
+  border-radius: var(--r-card);
+  box-shadow: var(--rx-shadow-card);
+}
+
+.rx-focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 25%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

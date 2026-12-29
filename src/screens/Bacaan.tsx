@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Heart, Play } from 'lucide-react';
+import { Headphones, Heart } from 'lucide-react';
 import {
   BarAudio,
   Butang,
@@ -32,7 +32,6 @@ export function Bacaan({ sesi, s, p, mula, kembali }: BacaanProps) {
   const penutupRef = useRef<HTMLDivElement | null>(null);
   const sudahTatalMula = useRef(false);
 
-  // Tatal ke kedudukan Sambung bacaan apabila halaman dibuka
   useEffect(() => {
     if (sudahTatalMula.current) return;
     sudahTatalMula.current = true;
@@ -48,7 +47,6 @@ export function Bacaan({ sesi, s, p, mula, kembali }: BacaanProps) {
     }
   }, [mula, n]);
 
-  // Kemas kini kemajuan dan tempat terakhir semasa menatal
   const kiraKedudukan = useCallback(() => {
     if (n === 0) {
       setTamat(false);
@@ -60,7 +58,6 @@ export function Bacaan({ sesi, s, p, mula, kembali }: BacaanProps) {
     const penutup = penutupRef.current;
     if (penutup) {
       const r = penutup.getBoundingClientRect();
-      // Tamat apabila seluruh bahagian penutup kelihatan, dengan toleransi 16px
       if (r.bottom - 16 <= vh) {
         setTamat(true);
         s.lupaTempat(sesi.kunci);
@@ -69,7 +66,6 @@ export function Bacaan({ sesi, s, p, mula, kembali }: BacaanProps) {
     }
     setTamat(false);
 
-    // Cari kad doa pertama yang masih kelihatan di bahagian atas skrin (bawah bar atas ~82px)
     const garisAtas = 90;
     let aktif = 0;
     for (let i = 0; i < n; i++) {
@@ -99,7 +95,6 @@ export function Bacaan({ sesi, s, p, mula, kembali }: BacaanProps) {
     };
   }, [kiraKedudukan]);
 
-  // Tatal mengikut doa yang sedang dimainkan apabila "Dengar Semua" aktif
   useEffect(() => {
     if (!p.berturutan || p.idSemasa === null) return;
     const i = sesi.item.findIndex((it) => it.doa.id === p.idSemasa);
@@ -114,48 +109,70 @@ export function Bacaan({ sesi, s, p, mula, kembali }: BacaanProps) {
   const maju = tamat ? 1 : n === 0 ? 0 : Math.max(0, indeksSemasa) / n;
 
   return (
-    <Halaman kembali={kembali} saiz={s} maju={maju} bawah={<BarAudio p={p} s={s} />}>
-      <div className="pb-6">
-        <div className="p-4 flex flex-col gap-3.5">
-          <h1 className="text-[28px] leading-[35px] font-bold text-[var(--utama)]">{sesi.tajuk}</h1>
+    <Halaman
+      kembali={kembali}
+      saiz={s}
+      tajukBar={sesi.tajuk}
+      maju={maju}
+      maxWidthClass="max-w-3xl"
+      bawah={<BarAudio p={p} s={s} />}
+    >
+      <div className="px-4 sm:px-6 pt-6 pb-12">
+        <div className="pb-6 flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="font-display text-[13px] font-semibold text-[var(--pudar)] mb-1 tabular-nums">
+                {n > 0 ? `${n} doa` : 'Koleksi simpanan'}
+              </p>
+              <h1
+                className="font-display text-[28px] sm:text-[34px] leading-[1.2] font-bold tracking-tight text-[var(--dakwat)]"
+                style={{ textWrap: 'balance' }}
+              >
+                {sesi.tajuk}
+              </h1>
+            </div>
+
+            {n > 1 && (
+              <Butang
+                teks="Dengar Semua"
+                tekan={() =>
+                  p.main(
+                    sesi.item.filter((it) => it.doa.adaAudio).map((it) => it.doa.id),
+                    true,
+                  )
+                }
+                ikon={<Headphones className="w-5 h-5" strokeWidth={2} />}
+                className="w-full sm:w-auto"
+              />
+            )}
+          </div>
 
           {n === 0 && (
-            <p className="text-[20px] leading-[29px] text-[var(--dakwat)]">
-              Belum ada doa yang disimpan. Semasa membaca, tekan butang Simpan di bawah mana-mana
-              doa, dan doa itu akan ada di sini.
-            </p>
+            <Kad>
+              <p className="p-6 text-[18px] leading-relaxed text-[var(--dakwat)]">
+                Belum ada doa yang disimpan. Semasa membaca, tekan butang Simpan di bawah mana-mana
+                doa, dan doa itu akan ada di sini.
+              </p>
+            </Kad>
           )}
 
-          {n > 1 && (
-            <Butang
-              teks="Dengar Semua"
-              tekan={() =>
-                p.main(
-                  sesi.item.filter((it) => it.doa.adaAudio).map((it) => it.doa.id),
-                  true,
-                )
-              }
-              className="w-full"
-              ikon={<Play className="w-7 h-7 fill-current" />}
-            />
-          )}
-
-          {sesi.kunci.startsWith('bab-') && sesi.item.some((it) => it.doa.lafazPetang !== undefined) && (
-            <p className="text-[20px] leading-[29px] text-[var(--dakwat)]">
-              Bacaan di sini menggunakan lafaz pagi. Untuk lafaz petang, buka Zikir Petang di
-              halaman utama.
-            </p>
-          )}
+          {sesi.kunci.startsWith('bab-') &&
+            sesi.item.some((it) => it.doa.lafazPetang !== undefined) && (
+              <p className="bg-[var(--lembut)] border border-[var(--garis)] rounded-[8px] px-4 py-3 text-[16px] leading-relaxed text-[var(--dakwat)]">
+                Bacaan di sini menggunakan lafaz pagi. Untuk lafaz petang, buka Zikir Petang di
+                halaman utama.
+              </p>
+            )}
         </div>
 
-        <div>
+        <div className="flex flex-col gap-5">
           {sesi.item.map((item, i) => (
             <div
               key={item.doa.id}
               ref={(el) => {
                 itemRefs.current[i] = el;
               }}
-              className="scroll-mt-[88px]"
+              className="scroll-mt-[84px]"
             >
               <KadDoa sesi={sesi} i={i} item={item} s={s} p={p} />
             </div>
@@ -163,23 +180,25 @@ export function Bacaan({ sesi, s, p, mula, kembali }: BacaanProps) {
         </div>
 
         {n > 0 && (
-          <div ref={penutupRef} className="w-full p-4 flex flex-col gap-3">
-            <h2 className="w-full py-4 text-[28px] leading-[35px] font-bold text-[var(--utama)] text-center">
+          <div ref={penutupRef} className="w-full pt-10 pb-4 flex flex-col items-center gap-4">
+            <h2 className="font-display text-[26px] sm:text-[30px] leading-tight font-bold text-[var(--utama)] text-center">
               Alhamdulillah, selesai
             </h2>
-            <Butang teks="Kembali" tekan={kembali} className="w-full" />
-            <Butang
-              teks="Baca semula dari mula"
-              tekan={() => {
-                s.kosongkanKiraan(
-                  sesi.kunci,
-                  sesi.item.map((it) => it.doa.id),
-                );
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="w-full"
-              penuh={false}
-            />
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <Butang teks="Kembali" tekan={kembali} className="w-full" />
+              <Butang
+                teks="Baca semula dari mula"
+                tekan={() => {
+                  s.kosongkanKiraan(
+                    sesi.kunci,
+                    sesi.item.map((it) => it.doa.id),
+                  );
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="w-full"
+                penuh={false}
+              />
+            </div>
           </div>
         )}
       </div>
@@ -205,73 +224,71 @@ function KadDoa({
   const simpan = s.kegemaran.includes(doa.id);
 
   return (
-    <div className="px-2 pb-4">
-      <Kad
-        sempadan={main ? 'var(--aktif)' : 'var(--garis)'}
-        tebal={main ? 3 : 1}
+    <Kad sempadan={main ? 'var(--utama)' : 'var(--garis)'} tebal={main ? 2 : 1}>
+      <div
+        className="w-full px-5 py-3.5 flex items-center justify-between gap-3 border-b"
+        style={{
+          backgroundColor: main ? 'var(--aktif)' : 'var(--lembut)',
+          color: main ? 'var(--atas-aktif)' : 'var(--pudar)',
+          borderColor: main ? 'var(--utama)' : 'var(--garis)',
+        }}
       >
-        <div
-          className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3"
+        <h2 className="font-display text-[15px] font-bold tracking-tight tabular-nums">
+          Doa {i + 1} daripada {sesi.item.length}
+        </h2>
+        {doa.kali > 1 && (
+          <span className="font-display text-[15px] font-bold tabular-nums shrink-0">
+            {doa.kali} kali
+          </span>
+        )}
+      </div>
+
+      <div className="px-5 sm:px-7 py-6 flex flex-col gap-5">
+        <TeksArab teks={item.lafaz.arab} skala={s.skala} className="py-1" />
+
+        <div className="h-[1px] bg-[var(--garis)]" />
+
+        <p
+          className="text-[var(--dakwat)]"
           style={{
-            backgroundColor: main ? 'var(--aktif)' : 'var(--lembut)',
-            color: main ? 'var(--atas-aktif)' : 'var(--atas-lembut)',
+            fontSize: `${18 * s.skala}px`,
+            lineHeight: `${28 * s.skala}px`,
           }}
         >
-          <h2 className="text-[20px] leading-[26px] font-bold">
-            Doa {i + 1} daripada {sesi.item.length}
-          </h2>
-          {doa.kali > 1 && (
-            <span className="text-[20px] leading-[26px] font-bold tabular-nums shrink-0">
-              {doa.kali} kali
-            </span>
-          )}
-        </div>
+          {item.lafaz.maksud}
+        </p>
 
-        <div className="px-3.5 py-3.5 flex flex-col gap-4">
-          <TeksArab teks={item.lafaz.arab} skala={s.skala} />
+        <p
+          className="text-[var(--pudar)]"
+          style={{
+            fontSize: `${14 * s.skala}px`,
+            lineHeight: `${22 * s.skala}px`,
+          }}
+        >
+          Sumber: {doa.rujukan}
+        </p>
 
-          <p
-            className="text-[var(--dakwat)]"
-            style={{
-              fontSize: `${18 * s.skala}px`,
-              lineHeight: `${27 * s.skala}px`,
-            }}
-          >
-            {item.lafaz.maksud}
-          </p>
+        <NotaRakaman item={item} />
 
-          <p
-            className="text-[var(--pudar)]"
-            style={{
-              fontSize: `${15 * s.skala}px`,
-              lineHeight: `${22 * s.skala}px`,
-            }}
-          >
-            Sumber: {doa.rujukan}
-          </p>
+        {doa.kali > 1 && <Pembilang kunci={sesi.kunci} item={item} s={s} />}
 
-          <NotaRakaman item={item} />
-
-          {doa.kali > 1 && <Pembilang kunci={sesi.kunci} item={item} s={s} />}
-
-          <DuaButang>
-            {doa.adaAudio && <ButangDengar p={p} id={doa.id} className="w-full" />}
-            <Butang
-              teks={simpan ? 'Disimpan' : 'Simpan'}
-              tekan={() => s.tukarKegemaran(doa.id)}
-              className="w-full"
-              ikon={
-                <Heart
-                  className={`w-7 h-7 ${simpan ? 'fill-current' : ''}`}
-                  strokeWidth={2.25}
-                />
-              }
-              penuh={false}
-            />
-          </DuaButang>
-        </div>
-      </Kad>
-    </div>
+        <DuaButang>
+          {doa.adaAudio && <ButangDengar p={p} id={doa.id} className="w-full" />}
+          <Butang
+            teks={simpan ? 'Disimpan' : 'Simpan'}
+            tekan={() => s.tukarKegemaran(doa.id)}
+            className="w-full"
+            ikon={
+              <Heart
+                className={`w-5 h-5 ${simpan ? 'fill-current' : ''}`}
+                strokeWidth={1.9}
+              />
+            }
+            penuh={false}
+          />
+        </DuaButang>
+      </div>
+    </Kad>
   );
 }
 
@@ -283,6 +300,8 @@ function Pembilang({ kunci, item, s }: { kunci: string; item: Item; s: Simpanan 
   const nama = sem ? sem[0] : null;
   const k = sem ? sem[1] : kini;
   const daripada = sem ? sem[2] : sasaran;
+
+  const peratus = Math.min(100, Math.round((kini / sasaran) * 100));
 
   const tekanKira = () => {
     const sebelum = nama;
@@ -302,19 +321,33 @@ function Pembilang({ kunci, item, s }: { kunci: string; item: Item; s: Simpanan 
       disabled={selesai}
       style={{
         backgroundColor: selesai ? 'var(--lembut)' : 'var(--aktif)',
-        color: selesai ? 'var(--dakwat)' : 'var(--atas-aktif)',
+        color: selesai ? 'var(--pudar)' : 'var(--atas-aktif)',
+        borderColor: selesai ? 'var(--garis)' : 'var(--utama)',
       }}
-      className="w-full min-h-[108px] rounded-xl px-4 py-3 flex flex-col items-center justify-center text-center transition-transform active:scale-[0.99] disabled:cursor-default cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--utama)]"
+      className="relative overflow-hidden w-full min-h-[104px] rounded-[8px] px-5 py-4 flex flex-col items-center justify-center text-center border transition-transform duration-150 active:scale-[0.99] disabled:cursor-default cursor-pointer select-none rx-focus-ring"
     >
+      {!selesai && (
+        <span
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 h-1 transition-[width] duration-150"
+          style={{
+            width: `${peratus}%`,
+            backgroundColor: 'var(--utama)',
+          }}
+        />
+      )}
+
       {selesai ? (
-        <span className="text-[28px] leading-[35px] font-bold">Cukup {sasaran} kali</span>
+        <span className="font-display text-[22px] sm:text-[24px] leading-snug font-bold">
+          Cukup {sasaran} kali
+        </span>
       ) : (
         <>
-          {nama && <span className="text-[20px] leading-[26px] font-bold">{nama}</span>}
-          <span className="text-[28px] leading-[35px] font-bold tabular-nums">
+          {nama && <span className="font-display text-[16px] font-bold mb-0.5">{nama}</span>}
+          <span className="font-display text-[28px] leading-tight font-bold tabular-nums">
             {k} / {daripada}
           </span>
-          <span className="text-[20px] leading-[26px] font-bold">
+          <span className="text-[15px] font-medium opacity-80 mt-0.5">
             Tekan setiap kali selesai baca
           </span>
         </>

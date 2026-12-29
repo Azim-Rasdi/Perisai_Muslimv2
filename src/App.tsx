@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Butang } from './components/Komponen';
+import { Butang, TabUtama } from './components/Komponen';
 import { Kandungan } from './lib/kandungan';
 import { Kemaskini } from './lib/kemaskini';
 import { Pemain } from './lib/pemain';
@@ -61,14 +61,12 @@ export function App() {
         ? false
         : sistemGelap;
 
-  // Segerakkan kelas .dark pada <html>
   useEffect(() => {
     const root = document.documentElement;
     if (gelap) root.classList.add('dark');
     else root.classList.remove('dark');
   }, [gelap]);
 
-  // Muatkan doa.json sekali
   const muatKandungan = useCallback(async () => {
     setRalatMuat(false);
     try {
@@ -85,7 +83,6 @@ export function App() {
     void muatKandungan();
   }, [muatKandungan]);
 
-  // Segarkan kiraan harian & semak versi baharu apabila dibuka semula
   useEffect(() => {
     simpanan.segarkanHari();
     void kemaskini.semakHarian();
@@ -119,6 +116,33 @@ export function App() {
     [pemain, simpanan],
   );
 
+  const pergiTab = useCallback(
+    (tab: TabUtama) => {
+      pemain.henti();
+      const snapshot = [...simpanan.kegemaran];
+      if (tab === 'utama') {
+        setTimbunan([{ laluan: 'utama', kegemaranSnapshot: snapshot }]);
+      } else if (tab === 'semua') {
+        setTimbunan([
+          { laluan: 'utama', kegemaranSnapshot: snapshot },
+          { laluan: 'semua', kegemaranSnapshot: snapshot },
+        ]);
+      } else if (tab === 'kegemaran') {
+        setTimbunan([
+          { laluan: 'utama', kegemaranSnapshot: snapshot },
+          { laluan: 'baca/kegemaran/0', kegemaranSnapshot: snapshot },
+        ]);
+      } else if (tab === 'hafazan') {
+        setTimbunan([
+          { laluan: 'utama', kegemaranSnapshot: snapshot },
+          { laluan: 'hafazan', kegemaranSnapshot: snapshot },
+        ]);
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [pemain, simpanan],
+  );
+
   const kembali = useCallback(() => {
     pemain.henti();
     setTimbunan((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
@@ -128,7 +152,6 @@ export function App() {
   const pergiRef = useRef(pergi);
   pergiRef.current = pergi;
 
-  // Susun peringatan harian semasa tab dibuka
   useEffect(() => {
     return susunPeringatan(simpanan.peringatan, (w) => {
       setPeringatanAktif(w);
@@ -142,10 +165,10 @@ export function App() {
     return (
       <div className="min-h-screen bg-[var(--latar)] text-[var(--dakwat)] flex items-center justify-center p-4">
         <div className="max-w-md w-full flex flex-col gap-4 text-center">
-          <h1 className="text-[28px] leading-[35px] font-bold text-[var(--utama)]">
+          <h1 className="font-display text-[28px] leading-tight font-bold text-[var(--utama)]">
             Perisai Muslim
           </h1>
-          <p className="text-[20px] leading-[29px]">
+          <p className="text-[18px] leading-relaxed">
             Kandungan doa tidak dapat dimuatkan sekarang.
           </p>
           <Butang teks="Cuba lagi" tekan={() => void muatKandungan()} className="w-full" />
@@ -157,7 +180,7 @@ export function App() {
   if (!kandungan) {
     return (
       <div className="min-h-screen bg-[var(--latar)] text-[var(--dakwat)] flex items-center justify-center p-4">
-        <p className="text-[20px] leading-[29px] text-[var(--pudar)]">Memuatkan doa…</p>
+        <p className="font-display text-[17px] text-[var(--pudar)]">Memuatkan doa…</p>
       </div>
     );
   }
@@ -200,6 +223,8 @@ export function App() {
         hafazan={null}
         buka={(sasaran) => pergi(`baca/${sasaran}/0`)}
         kembali={kembali}
+        pergiTab={pergiTab}
+        pergiTetapan={() => pergi('tetapan')}
       />
     );
   }
@@ -211,6 +236,8 @@ export function App() {
         hafazan={simpanan}
         buka={(sasaran) => pergi(`hafaz/${sasaran}`)}
         kembali={kembali}
+        pergiTab={pergiTab}
+        pergiTetapan={() => pergi('tetapan')}
       />
     );
   }
@@ -237,6 +264,7 @@ export function App() {
       km={kemaskini}
       gelap={gelap}
       pergi={pergi}
+      pergiTab={pergiTab}
       peringatanAktif={peringatanAktif}
       tutupPeringatan={() => setPeringatanAktif(null)}
     />

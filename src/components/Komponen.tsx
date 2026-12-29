@@ -1,9 +1,171 @@
 import React from 'react';
-import { ArrowLeft, ChevronRight, Play, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookCheck,
+  BookOpen,
+  ChevronRight,
+  Gauge,
+  Heart,
+  Home,
+  Square,
+  Volume2,
+} from 'lucide-react';
 import { Item } from '../lib/kandungan';
 import { Keluaran } from '../lib/kemaskini';
 import { Pemain } from '../lib/pemain';
 import { Simpanan } from '../lib/simpanan';
+
+export type TabUtama = 'utama' | 'semua' | 'kegemaran' | 'hafazan';
+
+interface TopBarProps {
+  aktif: TabUtama | 'tetapan';
+  pergiUtama: () => void;
+  pergiTab: (tab: TabUtama) => void;
+  pergiTetapan: () => void;
+}
+
+/** Bar navigasi atas tiga zon: jenama satu baris, 4 pautan ringkas, 1 butang tindakan utama. */
+export function TopBar({ aktif, pergiUtama, pergiTab, pergiTetapan }: TopBarProps) {
+  const pautan: Array<{ id: TabUtama; label: string }> = [
+    { id: 'utama', label: 'Utama' },
+    { id: 'semua', label: 'Semua Doa' },
+    { id: 'kegemaran', label: 'Kegemaran' },
+    { id: 'hafazan', label: 'Hafazan' },
+  ];
+
+  return (
+    <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-[var(--latar)]/90 border-b border-[var(--garis)]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-8">
+        <button
+          type="button"
+          onClick={pergiUtama}
+          className="font-display inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight text-[var(--dakwat)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--utama)]"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 32 32"
+            className="w-7 h-7 shrink-0"
+          >
+            <path
+              d="M16 3L27 6.8V15.8C27 22.3 22.4 26.9 16 29.5C9.6 26.9 5 22.3 5 15.8V6.8L16 3Z"
+              fill="var(--utama)"
+            />
+            <path
+              d="M18.6 10.4A5.8 5.8 0 1 0 18.6 21.2A4.8 4.8 0 1 1 18.6 10.4Z"
+              fill="var(--atas-utama)"
+            />
+            <circle cx="20.4" cy="15.8" r="1.4" fill="var(--aktif)" />
+          </svg>
+          <span>Perisai Muslim</span>
+        </button>
+
+        <nav
+          aria-label="Navigasi utama"
+          className="hidden md:flex items-center gap-7 text-[15px] font-display font-medium"
+        >
+          {pautan.map((item) => {
+            const dipilih = aktif === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => pergiTab(item.id)}
+                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--utama)] ${
+                  dipilih
+                    ? 'text-[var(--utama)] font-semibold'
+                    : 'text-[var(--pudar)] hover:text-[var(--dakwat)]'
+                }`}
+              >
+                {item.label}
+                {dipilih && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--utama)]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={pergiTetapan}
+            style={{
+              backgroundColor: aktif === 'tetapan' ? 'var(--lembut)' : 'var(--utama)',
+              color: aktif === 'tetapan' ? 'var(--dakwat)' : 'var(--atas-utama)',
+            }}
+            className="font-display px-4 py-2 min-h-[42px] rounded-[4px] text-[14px] font-semibold whitespace-nowrap shrink-0 transition-opacity duration-150 hover:opacity-90 cursor-pointer rx-focus-ring"
+          >
+            Tetapan
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Bar navigasi bawah ringkas untuk telefon sahaja. */
+export function MobileBottomNav({
+  aktif,
+  pergiTab,
+}: {
+  aktif: TabUtama;
+  pergiTab: (tab: TabUtama) => void;
+}) {
+  const item: Array<{ id: TabUtama; label: string; ikon: (aktif: boolean) => React.ReactNode }> = [
+    {
+      id: 'utama',
+      label: 'Utama',
+      ikon: (a) => <Home className="w-5 h-5" strokeWidth={a ? 2.25 : 1.75} />,
+    },
+    {
+      id: 'semua',
+      label: 'Semua Doa',
+      ikon: (a) => <BookOpen className="w-5 h-5" strokeWidth={a ? 2.25 : 1.75} />,
+    },
+    {
+      id: 'kegemaran',
+      label: 'Kegemaran',
+      ikon: (a) => (
+        <Heart
+          className={`w-5 h-5 ${a ? 'fill-current' : ''}`}
+          strokeWidth={a ? 2.1 : 1.75}
+        />
+      ),
+    },
+    {
+      id: 'hafazan',
+      label: 'Hafazan',
+      ikon: (a) => <BookCheck className="w-5 h-5" strokeWidth={a ? 2.25 : 1.75} />,
+    },
+  ];
+
+  return (
+    <nav
+      aria-label="Navigasi mudah alih"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 backdrop-blur-md bg-[var(--kad)]/92 border-t border-[var(--garis)] grid grid-cols-4 items-center"
+    >
+      {item.map((t) => {
+        const dipilih = aktif === t.id;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => pergiTab(t.id)}
+            className={`h-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-display font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              dipilih ? 'text-[var(--utama)] font-semibold' : 'text-[var(--pudar)]'
+            }`}
+          >
+            {t.ikon(dipilih)}
+            <span>{t.label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
 
 interface ButangProps {
   teks: string;
@@ -34,9 +196,9 @@ export function Butang({
         color: hidup ? warnaTeks : 'var(--pudar)',
       }
     : {
-        backgroundColor: hidup ? 'var(--lembut)' : 'var(--latar)',
-        color: hidup ? 'var(--atas-lembut)' : 'color-mix(in srgb, var(--pudar) 50%, transparent)',
-        border: `1px solid ${hidup ? 'color-mix(in srgb, var(--atas-lembut) 45%, transparent)' : 'var(--garis)'}`,
+        backgroundColor: hidup ? 'transparent' : 'var(--latar)',
+        color: hidup ? 'var(--dakwat)' : 'color-mix(in srgb, var(--pudar) 50%, transparent)',
+        border: '1px solid var(--garis)',
       };
 
   return (
@@ -46,7 +208,7 @@ export function Butang({
       disabled={!hidup}
       aria-label={ariaLabel}
       style={style}
-      className={`min-h-[60px] rounded-[4px] px-3.5 py-2.5 inline-flex items-center justify-center gap-2 text-[20px] leading-[26px] font-bold transition-transform active:scale-[0.98] disabled:cursor-not-allowed cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--utama)] ${className}`}
+      className={`font-display min-h-[50px] rounded-[4px] px-5 py-2.5 inline-flex items-center justify-center gap-2.5 text-[15px] sm:text-[16px] leading-snug font-semibold whitespace-nowrap shrink-0 transition-all duration-150 hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed cursor-pointer select-none rx-focus-ring ${className}`}
     >
       {ikon && <span className="shrink-0 inline-flex items-center">{ikon}</span>}
       <span>{teks}</span>
@@ -57,30 +219,51 @@ export function Butang({
 interface HalamanProps {
   kembali: () => void;
   saiz: Simpanan | null;
+  tajukBar?: string;
   maju?: number;
   bawah?: React.ReactNode;
+  maxWidthClass?: string;
   children: React.ReactNode;
 }
 
-/** Bar atas yang sentiasa kelihatan: Kembali, A−, A+. maju (0–1) dipaparkan sebagai garis kemajuan di bawahnya. */
-export function Halaman({ kembali, saiz, maju, bawah, children }: HalamanProps) {
+/** Bar bacaan dan tetapan yang kemas: Kembali, tajuk ringkas, A−, A+, serta garis kemajuan. */
+export function Halaman({
+  kembali,
+  saiz,
+  tajukBar,
+  maju,
+  bawah,
+  maxWidthClass = 'max-w-4xl',
+  children,
+}: HalamanProps) {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--latar)] text-[var(--dakwat)]">
-      <header className="sticky top-0 z-30 bg-[var(--latar)]">
-        <div className="max-w-3xl mx-auto w-full px-3 py-2 flex items-center gap-2">
+      <header className="sticky top-0 z-30 backdrop-blur-md bg-[var(--latar)]/90">
+        <div
+          className={`${maxWidthClass} mx-auto w-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4`}
+        >
           <Butang
             teks="Kembali"
             tekan={kembali}
-            ikon={<ArrowLeft className="w-7 h-7 hidden sm:block" strokeWidth={2.25} />}
+            ikon={<ArrowLeft className="w-5 h-5" strokeWidth={2.25} />}
             penuh={false}
+            className="min-h-[46px] px-4"
           />
-          <div className="flex-1" />
-          {saiz && <ButangSaiz s={saiz} />}
+
+          {tajukBar && (
+            <span className="hidden sm:block font-display text-[15px] font-semibold text-[var(--pudar)] truncate max-w-sm">
+              {tajukBar}
+            </span>
+          )}
+
+          <div className="flex items-center shrink-0">
+            {saiz && <ButangSaiz s={saiz} />}
+          </div>
         </div>
         <div
           className="w-full relative overflow-hidden"
           style={{
-            height: maju !== undefined ? '5px' : '1px',
+            height: maju !== undefined ? '4px' : '1px',
             backgroundColor: 'var(--garis)',
           }}
         >
@@ -96,11 +279,11 @@ export function Halaman({ kembali, saiz, maju, bawah, children }: HalamanProps) 
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-3xl mx-auto">{children}</main>
+      <main className={`flex-1 w-full ${maxWidthClass} mx-auto`}>{children}</main>
 
       {bawah && (
-        <div className="sticky bottom-0 z-30 w-full bg-[var(--lembut)] border-t border-[var(--garis)]">
-          <div className="max-w-3xl mx-auto w-full">{bawah}</div>
+        <div className="sticky bottom-0 z-30 w-full backdrop-blur-md bg-[var(--kad)]/92 border-t border-[var(--garis)]">
+          <div className={`${maxWidthClass} mx-auto w-full`}>{bawah}</div>
         </div>
       )}
     </div>
@@ -109,23 +292,25 @@ export function Halaman({ kembali, saiz, maju, bawah, children }: HalamanProps) 
 
 export function ButangSaiz({ s }: { s: Simpanan }) {
   return (
-    <div className="flex items-center gap-2">
-      <Butang
-        teks="A−"
-        tekan={() => s.ubahSaiz(-1)}
-        className="min-w-[64px]"
-        penuh={false}
-        hidup={s.bolehKecil}
-        ariaLabel="Kecilkan tulisan"
-      />
-      <Butang
-        teks="A+"
-        tekan={() => s.ubahSaiz(1)}
-        className="min-w-[64px]"
-        penuh={false}
-        hidup={s.bolehBesar}
-        ariaLabel="Besarkan tulisan"
-      />
+    <div className="inline-flex items-center p-1 rounded-[5px] bg-[var(--lembut)] border border-[var(--garis)] gap-1">
+      <button
+        type="button"
+        onClick={() => s.ubahSaiz(-1)}
+        disabled={!s.bolehKecil}
+        aria-label="Kecilkan tulisan"
+        className="font-display min-w-[46px] min-h-[40px] px-3 rounded-[4px] text-[15px] font-semibold whitespace-nowrap shrink-0 bg-[var(--kad)] text-[var(--dakwat)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-opacity rx-focus-ring"
+      >
+        A−
+      </button>
+      <button
+        type="button"
+        onClick={() => s.ubahSaiz(1)}
+        disabled={!s.bolehBesar}
+        aria-label="Besarkan tulisan"
+        className="font-display min-w-[46px] min-h-[40px] px-3 rounded-[4px] text-[15px] font-semibold whitespace-nowrap shrink-0 bg-[var(--kad)] text-[var(--dakwat)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-opacity rx-focus-ring"
+      >
+        A+
+      </button>
     </div>
   );
 }
@@ -171,20 +356,20 @@ export function TeksArab({
 export function NotaRakaman({ item }: { item: Item }) {
   if (!item.gunaLafazPetang || !item.doa.adaAudio) return null;
   return (
-    <p className="w-full bg-[var(--lembut)] text-[var(--dakwat)] rounded-lg p-3 text-[20px] leading-[29px]">
+    <p className="w-full bg-[var(--lembut)] text-[var(--dakwat)] border border-[var(--garis)] rounded-[8px] px-4 py-3 text-[16px] sm:text-[17px] leading-relaxed">
       Rakaman doa ini menyebut lafaz pagi. Untuk petang, ikut tulisan di atas.
     </p>
   );
 }
 
 export function DuaButang({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 w-full">{children}</div>;
+  return <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">{children}</div>;
 }
 
 export function BarAudio({ p, s }: { p: Pemain; s: Simpanan }) {
   if (p.ralat) {
     return (
-      <div className="w-full bg-[var(--lembut)] p-4 text-[20px] leading-[29px] text-[var(--dakwat)]">
+      <div className="w-full px-4 py-3.5 text-[16px] leading-relaxed text-[var(--ralat)] font-medium">
         Rakaman tidak dapat dimainkan. Cuba tekan Dengar sekali lagi.
       </div>
     );
@@ -192,15 +377,15 @@ export function BarAudio({ p, s }: { p: Pemain; s: Simpanan }) {
   if (p.idSemasa === null) return null;
 
   return (
-    <div className="w-full bg-[var(--lembut)] p-3">
+    <div className="w-full px-4 py-3">
       <DuaButang>
         <Butang
           teks="Berhenti"
           tekan={() => p.henti()}
-          ikon={<X className="w-7 h-7" strokeWidth={2.25} />}
-          className="w-full"
+          ikon={<Square className="w-4 h-4 fill-current" />}
+          className="w-full min-h-[48px]"
         />
-        <ButangKelajuan p={p} s={s} className="w-full" />
+        <ButangKelajuan p={p} s={s} className="w-full min-h-[48px]" />
       </DuaButang>
     </div>
   );
@@ -217,11 +402,12 @@ export function ButangKelajuan({
 }) {
   return (
     <Butang
-      teks={s.perlahan ? 'Biasa' : 'Perlahan'}
+      teks={s.perlahan ? 'Kelajuan: Perlahan' : 'Kelajuan: Biasa'}
       tekan={() => {
         s.tetapkanPerlahan(!s.perlahan);
         p.kemasKiniKelajuan();
       }}
+      ikon={<Gauge className="w-5 h-5" strokeWidth={1.9} />}
       className={className}
       penuh={false}
     />
@@ -248,9 +434,9 @@ export function ButangDengar({
       className={className}
       ikon={
         main ? (
-          <X className="w-7 h-7" strokeWidth={2.25} />
+          <Square className="w-4 h-4 fill-current" />
         ) : (
-          <Play className="w-7 h-7 fill-current" strokeWidth={2} />
+          <Volume2 className="w-5 h-5" strokeWidth={2} />
         )
       }
     />
@@ -270,8 +456,11 @@ export function Kad({
 }) {
   return (
     <div
-      className={`w-full rounded-2xl overflow-hidden bg-[var(--kad)] ${className}`}
-      style={{ border: `${tebal}px solid ${sempadan}` }}
+      className={`w-full rounded-[8px] overflow-hidden bg-[var(--kad)] ${className}`}
+      style={{
+        border: `${tebal}px solid ${sempadan}`,
+        boxShadow: 'var(--rx-shadow-card)',
+      }}
     >
       {children}
     </div>
@@ -280,7 +469,13 @@ export function Kad({
 
 export function Petak({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-w-[48px] min-h-[48px] bg-[var(--lembut)] rounded-xl p-2 flex items-center justify-center shrink-0 text-[var(--atas-lembut)]">
+    <div
+      className="w-10 h-10 rounded-[4px] flex items-center justify-center shrink-0"
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--utama) 14%, transparent)',
+        color: 'var(--utama)',
+      }}
+    >
       {children}
     </div>
   );
@@ -298,13 +493,17 @@ interface IsiBarisProps {
 export function IsiBaris({ teks, nota, ikon, kiri, kanan, className = '' }: IsiBarisProps) {
   return (
     <div
-      className={`w-full min-h-[72px] px-3.5 py-2.5 flex items-center gap-3.5 text-left ${className}`}
+      className={`w-full min-h-[68px] px-4 py-3 flex items-center gap-3.5 text-left ${className}`}
     >
       {ikon && <Petak>{ikon}</Petak>}
       {kiri}
       <div className="flex-1 min-w-0">
-        <div className="text-[20px] leading-[26px] font-bold text-[var(--dakwat)]">{teks}</div>
-        {nota && <div className="text-[20px] leading-[29px] text-[var(--pudar)]">{nota}</div>}
+        <div className="font-display text-[17px] leading-snug font-semibold text-[var(--dakwat)]">
+          {teks}
+        </div>
+        {nota && (
+          <div className="text-[15px] leading-relaxed text-[var(--pudar)] mt-0.5">{nota}</div>
+        )}
       </div>
       {kanan}
     </div>
@@ -328,14 +527,14 @@ export function BarisPergi({
     <button
       type="button"
       onClick={tekan}
-      className="w-full text-left cursor-pointer hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--utama)]"
+      className="w-full text-left cursor-pointer hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--utama)]"
     >
       <IsiBaris
         teks={teks}
         nota={nota}
         ikon={ikon}
         kiri={kiri}
-        kanan={<ChevronRight className="w-8 h-8 shrink-0 text-[var(--pudar)]" strokeWidth={2.25} />}
+        kanan={<ChevronRight className="w-5 h-5 shrink-0 text-[var(--pudar)]" strokeWidth={2.25} />}
       />
     </button>
   );
@@ -358,7 +557,7 @@ export function BarisSuis({
       role="switch"
       aria-checked={hidup}
       onClick={() => tukar(!hidup)}
-      className="w-full text-left cursor-pointer hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--utama)]"
+      className="w-full text-left cursor-pointer hover:bg-black/[0.025] dark:hover:bg-white/[0.03] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--utama)]"
     >
       <IsiBaris
         teks={teks}
@@ -367,17 +566,17 @@ export function BarisSuis({
         kanan={
           <span
             aria-hidden="true"
-            className="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 transition-colors"
+            className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150"
             style={{
-              backgroundColor: hidup ? 'var(--utama)' : 'var(--latar)',
-              borderColor: hidup ? 'var(--utama)' : 'var(--pudar)',
+              backgroundColor: hidup ? 'var(--utama)' : 'var(--lembut)',
+              borderColor: hidup ? 'var(--utama)' : 'var(--garis)',
             }}
           >
             <span
-              className="inline-block h-6 w-6 rounded-full transition-transform"
+              className="inline-block h-5 w-5 rounded-full transition-transform duration-150"
               style={{
                 backgroundColor: hidup ? 'var(--atas-utama)' : 'var(--pudar)',
-                transform: hidup ? 'translateX(24px)' : 'translateX(2px)',
+                transform: hidup ? 'translateX(22px)' : 'translateX(3px)',
               }}
             />
           </span>
@@ -402,7 +601,7 @@ export function BarisPilihan({
       role="radio"
       aria-checked={dipilih}
       onClick={pilih}
-      className="w-full text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--utama)]"
+      className="w-full text-left cursor-pointer transition-colors duration-150 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--utama)]"
       style={{
         backgroundColor: dipilih ? 'var(--lembut)' : 'var(--kad)',
       }}
@@ -412,14 +611,14 @@ export function BarisPilihan({
         kanan={
           <span
             aria-hidden="true"
-            className="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0"
+            className="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0"
             style={{
               borderColor: dipilih ? 'var(--utama)' : 'var(--pudar)',
             }}
           >
             {dipilih && (
               <span
-                className="w-3 h-3 rounded-full"
+                className="w-2.5 h-2.5 rounded-full"
                 style={{ backgroundColor: 'var(--utama)' }}
               />
             )}
@@ -436,15 +635,17 @@ export function GarisBaris() {
 
 export function KadVersiBaharu({ k }: { k: Keluaran }) {
   return (
-    <Kad sempadan="var(--aktif)" tebal={3}>
-      <div className="p-3.5 flex flex-col gap-3">
-        <div className="text-[20px] leading-[26px] font-bold text-[var(--dakwat)]">
-          Ada versi baharu: {k.versi}
+    <Kad sempadan="var(--aktif)" tebal={2}>
+      <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="font-display text-[17px] font-bold text-[var(--dakwat)]">
+            Ada versi baharu: {k.versi}
+          </div>
+          <p className="text-[15px] leading-relaxed text-[var(--pudar)]">
+            Tekan Muat turun. Apabila siap, buka fail itu dan tekan Kemas kini. Doa kegemaran dan
+            kemajuan tidak hilang.
+          </p>
         </div>
-        <p className="text-[20px] leading-[29px] text-[var(--dakwat)]">
-          Tekan Muat turun. Apabila siap, buka fail itu dan tekan Kemas kini. Doa kegemaran dan
-          kemajuan tidak hilang.
-        </p>
         <a
           href={k.pautan}
           target="_blank"
@@ -453,7 +654,7 @@ export function KadVersiBaharu({ k }: { k: Keluaran }) {
             backgroundColor: 'var(--utama)',
             color: 'var(--atas-utama)',
           }}
-          className="w-full min-h-[60px] rounded-[4px] px-3.5 py-2.5 inline-flex items-center justify-center text-[20px] leading-[26px] font-bold transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--utama)]"
+          className="font-display min-h-[46px] rounded-[4px] px-5 py-2.5 inline-flex items-center justify-center text-[15px] font-semibold whitespace-nowrap shrink-0 transition-opacity hover:opacity-90 rx-focus-ring"
         >
           Muat turun
         </a>

@@ -123,7 +123,7 @@ export class Simpanan {
     const modRaw = bacaJson<string | null>('mod', null);
     this.mod = Object.values(ModPaparan).includes(modRaw as ModPaparan)
       ? (modRaw as ModPaparan)
-      : ModPaparan.TELEFON;
+      : ModPaparan.GELAP;
 
     this.kegemaran = bacaJson<number[]>('kegemaran', []).filter((n) => Number.isInteger(n));
     this.hafal = bacaJson<number[]>('hafal', []).filter((n) => Number.isInteger(n));
