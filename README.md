@@ -18,8 +18,17 @@ Perlu Node.js 22 dan npm.
 npm install
 npm run dev      # pelayan pembangunan di http://localhost:3000
 npm run lint     # semakan kod TypeScript dan ESLint
+npm test         # ujian automatik
 npm run build    # binaan produksi ke dist/
 ```
+
+### Mengeluarkan versi baharu
+
+1. Naikkan `version` dalam `package.json` dan `VERSI_ASAL` dalam `src/lib/kemaskini.ts` (kedua-duanya mesti sepadan), kemudian gabungkan ke `main`.
+2. Di GitHub, terbitkan *release* dengan tag `v` + versi itu, contohnya `v1.3.0` (atau `v1.3`).
+3. GitHub Actions akan menguji, membina dan menandatangani APK, lalu melampirkannya pada *release* tersebut.
+
+Kunci tandatangan disimpan dalam *repository secrets* sahaja: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` dan `ANDROID_KEY_PASSWORD`.
 
 ## Sumber
 
