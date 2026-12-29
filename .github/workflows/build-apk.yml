@@ -31,7 +31,8 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if [ "$TAG" != "v$VERSION" ]; then
+          # Version 1.3.0 may be tagged v1.3.0 or v1.3
+          if [ "$TAG" != "v$VERSION" ] && [ "$TAG" != "v${VERSION%.0}" ]; then
             echo "::error::Release tag '$TAG' does not match package.json version '$VERSION'. Expected tag 'v$VERSION'."
             exit 1
           fi
