@@ -1,4 +1,4 @@
-name: Bina APK (Perisai Muslim)
+name: Bina Release APK (Perisai Muslim)
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build-release-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,15 +41,40 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Build Release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK artifact
+      - name: Sign Release APK (if signing secrets configured)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p release-out
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > keystore.jks
+            BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+            "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" release-out/aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" sign \
+              --ks keystore.jks \
+              --ks-pass "pass:$KEYSTORE_PASS" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "pass:${KEY_PASS:-$KEYSTORE_PASS}" \
+              --out release-out/PerisaiMuslim-release.apk \
+              release-out/aligned.apk
+            rm -f release-out/aligned.apk keystore.jks
+          else
+            cp "$UNSIGNED_APK" release-out/PerisaiMuslim-release-unsigned.apk
+          fi
+
+      - name: Upload Release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PerisaiMuslim-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: PerisaiMuslim-release-apk
+          path: release-out/*.apk
           retention-days: 90
