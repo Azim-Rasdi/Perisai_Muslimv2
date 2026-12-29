@@ -10,6 +10,10 @@ const keluaran = (tag: string, ...url: string[]) =>
   });
 
 describe('versi', () => {
+  it('menyemak keluaran di repo aplikasi ini', () => {
+    expect(REPO).toBe('Azim-Rasdi/Perisai_Muslimv2');
+  });
+
   it('VERSI_ASAL sepadan dengan package.json', () => {
     const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
     expect(lebihBaharu(version, VERSI_ASAL)).toBe(false);
