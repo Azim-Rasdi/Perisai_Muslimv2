@@ -5,10 +5,48 @@ on:
     branches:
       - main
       - master
+  release:
+    types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Check release tag matches package.json
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Release tag '$TAG' does not match package.json version '$VERSION'. Expected tag 'v$VERSION'."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
   build-release-apk:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -40,6 +78,20 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Set Android version from package.json
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if ! [[ "$VERSION" =~ ^([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})$ ]]; then
+            echo "::error::package.json version '$VERSION' must look like 1.2.0, with minor and patch below 100."
+            exit 1
+          fi
+          # 1.2.0 -> 10200, so every newer version installs over the older one
+          CODE=$(( 10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]} ))
+          GRADLE=android/app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" "$GRADLE"
+          grep -F "versionCode $CODE" "$GRADLE"
+          grep -F "versionName \"$VERSION\"" "$GRADLE"
 
       - name: Build Release APK
         working-directory: android
@@ -90,6 +142,11 @@ jobs:
               --out release-out/PerisaiMuslim-release.apk \
               release-out/aligned.apk
             rm -f release-out/aligned.apk keystore.p12
+            "$BUILD_TOOLS_DIR/apksigner" verify --print-certs release-out/PerisaiMuslim-release.apk
+            "$BUILD_TOOLS_DIR/aapt2" dump badging release-out/PerisaiMuslim-release.apk | grep '^package:'
+          elif [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            echo "::error::Signing secrets are missing, so no APK was attached to the release."
+            exit 1
           else
             cp "$UNSIGNED_APK" release-out/PerisaiMuslim-release-unsigned.apk
           fi
@@ -100,3 +157,24 @@ jobs:
           name: PerisaiMuslim-release-apk
           path: release-out/*.apk
           retention-days: 90
+
+  attach-to-release:
+    if: github.event_name == 'release'
+    needs: build-release-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download signed APK
+        uses: actions/download-artifact@v7
+        with:
+          name: PerisaiMuslim-release-apk
+
+      - name: Attach APK to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mv PerisaiMuslim-release.apk "PerisaiMuslim-$TAG.apk"
+          gh release upload "$TAG" "PerisaiMuslim-$TAG.apk" --clobber
