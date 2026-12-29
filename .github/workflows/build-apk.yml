@@ -61,7 +61,21 @@ jobs:
             exit 1
           fi
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ]; then
-            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > keystore.p12
+            CLEAN_B64=$(printf '%s' "$KEYSTORE_B64" | sed 's/^[[:space:]]*ANDROID_KEYSTORE_BASE64=//' | tr -d "\"'\`[:space:]" | tr -- '-_' '+/')
+            REM=$(( ${#CLEAN_B64} % 4 ))
+            if [ "$REM" -eq 2 ]; then
+              CLEAN_B64="${CLEAN_B64}=="
+            elif [ "$REM" -eq 3 ]; then
+              CLEAN_B64="${CLEAN_B64}="
+            fi
+            if ! printf '%s' "$CLEAN_B64" | base64 -d > keystore.p12 2>/dev/null; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 is invalid or truncated. Re-copy the full Base64 string without quotes or extra text."
+              exit 1
+            fi
+            if ! keytool -list -keystore keystore.p12 -storetype PKCS12 -storepass "$KEYSTORE_PASS" >/dev/null 2>&1; then
+              echo "::error::Could not open keystore.p12. Check that ANDROID_KEYSTORE_BASE64 is complete and ANDROID_KEYSTORE_PASSWORD matches."
+              exit 1
+            fi
             BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -n 1)
             if [ -z "$BUILD_TOOLS_DIR" ]; then
               yes | sdkmanager "build-tools;35.0.0"
