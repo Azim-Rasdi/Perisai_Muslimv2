@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Butang, MobileBottomNav } from './components/Komponen';
+import { Butang, NavBawah } from './components/Komponen';
 import { Kandungan } from './lib/kandungan';
 import { Kemaskini } from './lib/kemaskini';
 import { LALUAN_TAB, Tab, tabAktif } from './lib/laluan';
@@ -332,7 +332,6 @@ export function App() {
         km={kemaskini}
         gelap={gelap}
         pergi={pergi}
-        pergiTab={pergiTab}
         peringatanAktif={peringatanAktif}
         tutupPeringatan={() => setPeringatanAktif(null)}
       />
@@ -342,7 +341,7 @@ export function App() {
   return (
     <>
       {skrin()}
-      <MobileBottomNav aktif={tabAktif(timbunan.map((t) => t.laluan))} pergiTab={pergiTab} />
+      <NavBawah aktif={tabAktif(timbunan.map((t) => t.laluan))} pergiTab={pergiTab} />
     </>
   );
 }

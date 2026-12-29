@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+/* Skrin rendah: telefon kecil atau telefon melintang. */
+@custom-variant pendek (@media (max-height: 620px));
 
 @font-face {
   font-family: "Andika";

@@ -9,8 +9,8 @@ describe('tabAktif', () => {
     [['utama', 'semua', 'baca/bab-6/0'], 'semua'],
     [['utama', 'baca/kegemaran/0'], 'kegemaran'],
     [['utama', 'hafazan', 'hafaz/pagi'], 'hafazan'],
-    [['utama', 'tetapan'], null],
-    [['utama', 'tetapan', 'tentang'], null],
+    [['utama', 'tetapan'], 'tetapan'],
+    [['utama', 'tetapan', 'tentang'], 'tetapan'],
   ])('%j → %s', (laluan, tab) => {
     expect(tabAktif(laluan)).toBe(tab);
   });
