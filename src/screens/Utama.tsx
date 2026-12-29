@@ -246,7 +246,7 @@ export function Utama({
                   >
                     <IkonKategori
                       id={kat.id}
-                      className="w-12 h-12 sm:w-14 sm:h-14 transition-transform duration-150 group-hover:scale-105"
+                      className="w-20 h-20 sm:w-24 sm:h-24 transition-transform duration-150 group-hover:scale-105"
                     />
                     <div className="min-w-0 w-full">
                       <div className="font-display text-[15px] sm:text-[16px] leading-snug font-semibold text-[var(--dakwat)]">
