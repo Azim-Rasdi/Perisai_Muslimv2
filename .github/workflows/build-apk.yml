@@ -60,7 +60,7 @@ jobs:
             exit 1
           fi
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > keystore.p12
+            printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > keystore.p12
             BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -n 1)
             if [ -z "$BUILD_TOOLS_DIR" ]; then
               yes | sdkmanager "build-tools;35.0.0"
