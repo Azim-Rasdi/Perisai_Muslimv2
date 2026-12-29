@@ -5,6 +5,7 @@ import { Kemaskini } from './lib/kemaskini';
 import { Pemain } from './lib/pemain';
 import { hantarPemberitahuan, susunPeringatan } from './lib/peringatan';
 import { ModPaparan, Simpanan, Waktu } from './lib/simpanan';
+import { pasangButangUndur } from './lib/undur';
 import { Bacaan } from './screens/Bacaan';
 import { Hafazan } from './screens/Hafazan';
 import { Senarai } from './screens/Senarai';
@@ -148,6 +149,15 @@ export function App() {
     setTimbunan((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pemain]);
+
+  const undurRef = useRef<() => boolean>(() => false);
+  undurRef.current = () => {
+    if (timbunan.length <= 1) return false;
+    kembali();
+    return true;
+  };
+
+  useEffect(() => pasangButangUndur(() => undurRef.current()), []);
 
   const pergiRef = useRef(pergi);
   pergiRef.current = pergi;
