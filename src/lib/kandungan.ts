@@ -171,6 +171,55 @@ export class Kandungan {
   }
 }
 
+export interface Kategori {
+  id: string;
+  tajuk: string;
+  babIds: number[];
+}
+
+/** 11 kategori Hisnul Muslim yang merangkumi kesemua 132 bab tanpa pertindihan. */
+export const KATEGORI: Kategori[] = [
+  { id: 'pagi-petang', tajuk: 'Pagi & Petang', babIds: [1, 27, 28, 29, 30, 31] },
+  {
+    id: 'solat',
+    tajuk: 'Solat',
+    babIds: [6, 7, 8, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 32, 33],
+  },
+  { id: 'memuji-allah', tajuk: 'Memuji Allah', babIds: [44, 88, 92, 94, 107, 129, 130, 131] },
+  { id: 'haji-umrah', tajuk: 'Haji & Umrah', babIds: [115, 116, 117, 118, 119, 120, 121] },
+  {
+    id: 'perjalanan',
+    tajuk: 'Perjalanan',
+    babIds: [95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105],
+  },
+  {
+    id: 'suka-duka',
+    tajuk: 'Suka & Duka',
+    babIds: [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 82, 106, 122, 123, 125, 126, 128],
+  },
+  { id: 'alam', tajuk: 'Alam Semula Jadi', babIds: [61, 62, 63, 64, 65, 66, 67, 110, 111] },
+  {
+    id: 'adab',
+    tajuk: 'Adab & Akhlak',
+    babIds: [77, 78, 83, 84, 85, 86, 87, 89, 90, 91, 93, 108, 109, 112, 113, 114, 132],
+  },
+  {
+    id: 'rumah-keluarga',
+    tajuk: 'Rumah & Keluarga',
+    babIds: [2, 3, 4, 5, 10, 11, 47, 48, 79, 80, 81],
+  },
+  {
+    id: 'makanan',
+    tajuk: 'Makanan & Minuman',
+    babIds: [68, 69, 70, 71, 72, 73, 74, 75, 76, 127],
+  },
+  {
+    id: 'sakit-kematian',
+    tajuk: 'Sakit & Kematian',
+    babIds: [49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 124],
+  },
+];
+
 /** Untuk zikir berperingkat (33, 33, 34): sebutan semasa dan bilangannya. */
 export function peringkatSemasa(
   peringkat: Array<[string, number]>,

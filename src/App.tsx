@@ -105,13 +105,39 @@ export function App() {
   ]);
   const [peringatanAktif, setPeringatanAktif] = useState<Waktu | null>(null);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!Array.isArray(window.history.state?.rxTimbunan)) {
+      window.history.replaceState(
+        { rxDepth: 0, rxTimbunan: [{ laluan: 'utama', kegemaranSnapshot: [] }] },
+        '',
+      );
+    }
+    const onPopState = (e: PopStateEvent) => {
+      pemain.henti();
+      const simpan = e.state?.rxTimbunan;
+      if (Array.isArray(simpan) && simpan.length > 0) {
+        setTimbunan(simpan);
+      } else {
+        const depth = typeof e.state?.rxDepth === 'number' ? e.state.rxDepth : 0;
+        setTimbunan((prev) => prev.slice(0, Math.max(1, depth + 1)));
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [pemain]);
+
   const pergi = useCallback(
     (laluan: string) => {
       pemain.henti();
-      setTimbunan((prev) => [
-        ...prev,
-        { laluan, kegemaranSnapshot: [...simpanan.kegemaran] },
-      ]);
+      setTimbunan((prev) => {
+        const next = [...prev, { laluan, kegemaranSnapshot: [...simpanan.kegemaran] }];
+        if (typeof window !== 'undefined') {
+          window.history.pushState({ rxDepth: next.length - 1, rxTimbunan: next }, '');
+        }
+        return next;
+      });
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [pemain, simpanan],
@@ -122,22 +148,22 @@ export function App() {
       pemain.henti();
       const snapshot = [...simpanan.kegemaran];
       if (tab === 'utama') {
-        setTimbunan([{ laluan: 'utama', kegemaranSnapshot: snapshot }]);
-      } else if (tab === 'semua') {
-        setTimbunan([
+        const next: LaluanMasuk[] = [{ laluan: 'utama', kegemaranSnapshot: snapshot }];
+        setTimbunan(next);
+        if (typeof window !== 'undefined') {
+          window.history.replaceState({ rxDepth: 0, rxTimbunan: next }, '');
+        }
+      } else {
+        const laluan =
+          tab === 'semua' ? 'semua' : tab === 'kegemaran' ? 'baca/kegemaran/0' : 'hafazan';
+        const next: LaluanMasuk[] = [
           { laluan: 'utama', kegemaranSnapshot: snapshot },
-          { laluan: 'semua', kegemaranSnapshot: snapshot },
-        ]);
-      } else if (tab === 'kegemaran') {
-        setTimbunan([
-          { laluan: 'utama', kegemaranSnapshot: snapshot },
-          { laluan: 'baca/kegemaran/0', kegemaranSnapshot: snapshot },
-        ]);
-      } else if (tab === 'hafazan') {
-        setTimbunan([
-          { laluan: 'utama', kegemaranSnapshot: snapshot },
-          { laluan: 'hafazan', kegemaranSnapshot: snapshot },
-        ]);
+          { laluan, kegemaranSnapshot: snapshot },
+        ];
+        setTimbunan(next);
+        if (typeof window !== 'undefined') {
+          window.history.pushState({ rxDepth: 1, rxTimbunan: next }, '');
+        }
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
@@ -146,6 +172,14 @@ export function App() {
 
   const kembali = useCallback(() => {
     pemain.henti();
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.history.state?.rxDepth === 'number' &&
+      window.history.state.rxDepth > 0
+    ) {
+      window.history.back();
+      return;
+    }
     setTimbunan((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pemain]);
@@ -229,12 +263,25 @@ export function App() {
   if (bah[0] === 'semua') {
     return (
       <Senarai
+        key="semua"
         k={kandungan}
         hafazan={null}
+        kategoriId={null}
         buka={(sasaran) => pergi(`baca/${sasaran}/0`)}
         kembali={kembali}
-        pergiTab={pergiTab}
-        pergiTetapan={() => pergi('tetapan')}
+      />
+    );
+  }
+
+  if (bah[0] === 'kategori' && bah[1]) {
+    return (
+      <Senarai
+        key={`kategori-${bah[1]}`}
+        k={kandungan}
+        hafazan={null}
+        kategoriId={bah[1]}
+        buka={(sasaran) => pergi(`baca/${sasaran}/0`)}
+        kembali={kembali}
       />
     );
   }
@@ -242,12 +289,12 @@ export function App() {
   if (bah[0] === 'hafazan') {
     return (
       <Senarai
+        key="hafazan"
         k={kandungan}
         hafazan={simpanan}
+        kategoriId={null}
         buka={(sasaran) => pergi(`hafaz/${sasaran}`)}
         kembali={kembali}
-        pergiTab={pergiTab}
-        pergiTetapan={() => pergi('tetapan')}
       />
     );
   }

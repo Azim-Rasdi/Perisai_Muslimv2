@@ -35,7 +35,7 @@ export function TopBar({ aktif, pergiUtama, pergiTab, pergiTetapan }: TopBarProp
 
   return (
     <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-[var(--latar)]/90 border-b border-[var(--garis)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-8">
         <button
           type="button"
           onClick={pergiUtama}
@@ -240,23 +240,23 @@ export function Halaman({
     <div className="min-h-screen flex flex-col bg-[var(--latar)] text-[var(--dakwat)]">
       <header className="sticky top-0 z-30 backdrop-blur-md bg-[var(--latar)]/90">
         <div
-          className={`${maxWidthClass} mx-auto w-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4`}
+          className={`${maxWidthClass} mx-auto w-full px-4 sm:px-6 h-14 flex items-center justify-between gap-3`}
         >
           <Butang
             teks="Kembali"
             tekan={kembali}
-            ikon={<ArrowLeft className="w-5 h-5" strokeWidth={2.25} />}
+            ikon={<ArrowLeft className="w-4 h-4" strokeWidth={2.25} />}
             penuh={false}
-            className="min-h-[46px] px-4"
+            className="min-h-[42px] px-3.5 text-[14px]"
           />
 
           {tajukBar && (
-            <span className="hidden sm:block font-display text-[15px] font-semibold text-[var(--pudar)] truncate max-w-sm">
+            <span className="flex-1 text-center font-display text-[14px] sm:text-[15px] font-semibold text-[var(--pudar)] truncate">
               {tajukBar}
             </span>
           )}
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center justify-end shrink-0 min-w-[42px]">
             {saiz && <ButangSaiz s={saiz} />}
           </div>
         </div>
