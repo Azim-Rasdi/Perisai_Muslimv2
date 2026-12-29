@@ -80,7 +80,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Apply app icon
+      - name: Apply app icon and splash screen
         run: cp -r android-res/. android/app/src/main/res/
 
       - name: Set Android version from package.json

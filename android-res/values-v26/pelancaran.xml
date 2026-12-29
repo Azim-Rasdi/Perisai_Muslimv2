@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mengatasi tema pelancaran asal Capacitor. Folder v26 (minSdk) diutamakan berbanding values/styles.xml. -->
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ikon_latar</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ikon_hadapan</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>
