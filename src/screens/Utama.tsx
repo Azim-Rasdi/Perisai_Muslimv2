@@ -13,7 +13,6 @@ import {
   Butang,
   Kad,
   KadVersiBaharu,
-  MobileBottomNav,
   Petak,
   TabUtama,
   TopBar,
@@ -264,8 +263,6 @@ export function Utama({
           </>
         )}
       </main>
-
-      <MobileBottomNav aktif="utama" pergiTab={pergiTab} />
     </div>
   );
 }

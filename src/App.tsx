@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Butang, TabUtama } from './components/Komponen';
+import { Butang, MobileBottomNav } from './components/Komponen';
 import { Kandungan } from './lib/kandungan';
 import { Kemaskini } from './lib/kemaskini';
+import { LALUAN_TAB, Tab, tabAktif } from './lib/laluan';
 import { Pemain } from './lib/pemain';
 import { hantarPemberitahuan, susunPeringatan } from './lib/peringatan';
 import { ModPaparan, Simpanan, Waktu } from './lib/simpanan';
@@ -103,6 +104,8 @@ export function App() {
   const [timbunan, setTimbunan] = useState<LaluanMasuk[]>([
     { laluan: 'utama', kegemaranSnapshot: [] },
   ]);
+  const timbunanRef = useRef(timbunan);
+  timbunanRef.current = timbunan;
   const [peringatanAktif, setPeringatanAktif] = useState<Waktu | null>(null);
 
   useEffect(() => {
@@ -131,20 +134,23 @@ export function App() {
   const pergi = useCallback(
     (laluan: string) => {
       pemain.henti();
-      setTimbunan((prev) => {
-        const next = [...prev, { laluan, kegemaranSnapshot: [...simpanan.kegemaran] }];
-        if (typeof window !== 'undefined') {
-          window.history.pushState({ rxDepth: next.length - 1, rxTimbunan: next }, '');
-        }
-        return next;
-      });
+      // pushState mesti di luar setTimbunan: React boleh memanggil fungsi kemas kini dua kali.
+      const next = [
+        ...timbunanRef.current,
+        { laluan, kegemaranSnapshot: [...simpanan.kegemaran] },
+      ];
+      timbunanRef.current = next;
+      setTimbunan(next);
+      if (typeof window !== 'undefined') {
+        window.history.pushState({ rxDepth: next.length - 1, rxTimbunan: next }, '');
+      }
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [pemain, simpanan],
   );
 
   const pergiTab = useCallback(
-    (tab: TabUtama) => {
+    (tab: Tab) => {
       pemain.henti();
       const snapshot = [...simpanan.kegemaran];
       if (tab === 'utama') {
@@ -154,15 +160,19 @@ export function App() {
           window.history.replaceState({ rxDepth: 0, rxTimbunan: next }, '');
         }
       } else {
-        const laluan =
-          tab === 'semua' ? 'semua' : tab === 'kegemaran' ? 'baca/kegemaran/0' : 'hafazan';
+        const laluan = LALUAN_TAB[tab];
+        const kini = timbunanRef.current;
+        const sudahDiSini = kini.length === 2 && kini[1].laluan === laluan;
         const next: LaluanMasuk[] = [
           { laluan: 'utama', kegemaranSnapshot: snapshot },
           { laluan, kegemaranSnapshot: snapshot },
         ];
         setTimbunan(next);
         if (typeof window !== 'undefined') {
-          window.history.pushState({ rxDepth: 1, rxTimbunan: next }, '');
+          // Mengetuk tab yang sedang dibuka tidak menambah langkah undur.
+          const keadaan = { rxDepth: 1, rxTimbunan: next };
+          if (sudahDiSini) window.history.replaceState(keadaan, '');
+          else window.history.pushState(keadaan, '');
         }
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -234,97 +244,106 @@ export function App() {
   const kunci = bah[1] ?? '';
   const sesi = bah.length > 1 ? kandungan.sesi(kunci, entriKini.kegemaranSnapshot) : null;
 
-  if (bah[0] === 'baca' && sesi) {
-    const mula = Number.parseInt(bah[2] ?? '0', 10) || 0;
-    return (
-      <Bacaan
-        key={`${timbunan.length}-${entriKini.laluan}`}
-        sesi={sesi}
-        s={simpanan}
-        p={pemain}
-        mula={mula}
-        kembali={kembali}
-      />
-    );
-  }
+  const skrin = () => {
+    if (bah[0] === 'baca' && sesi) {
+      const mula = Number.parseInt(bah[2] ?? '0', 10) || 0;
+      return (
+        <Bacaan
+          key={`${timbunan.length}-${entriKini.laluan}`}
+          sesi={sesi}
+          s={simpanan}
+          p={pemain}
+          mula={mula}
+          kembali={kembali}
+        />
+      );
+    }
 
-  if (bah[0] === 'hafaz' && sesi) {
-    return (
-      <Hafazan
-        key={`${timbunan.length}-${entriKini.laluan}`}
-        sesi={sesi}
-        s={simpanan}
-        p={pemain}
-        kembali={kembali}
-      />
-    );
-  }
+    if (bah[0] === 'hafaz' && sesi) {
+      return (
+        <Hafazan
+          key={`${timbunan.length}-${entriKini.laluan}`}
+          sesi={sesi}
+          s={simpanan}
+          p={pemain}
+          kembali={kembali}
+        />
+      );
+    }
 
-  if (bah[0] === 'semua') {
+    if (bah[0] === 'semua') {
+      return (
+        <Senarai
+          key="semua"
+          k={kandungan}
+          hafazan={null}
+          kategoriId={null}
+          buka={(sasaran) => pergi(`baca/${sasaran}/0`)}
+          kembali={kembali}
+        />
+      );
+    }
+
+    if (bah[0] === 'kategori' && bah[1]) {
+      return (
+        <Senarai
+          key={`kategori-${bah[1]}`}
+          k={kandungan}
+          hafazan={null}
+          kategoriId={bah[1]}
+          buka={(sasaran) => pergi(`baca/${sasaran}/0`)}
+          kembali={kembali}
+        />
+      );
+    }
+
+    if (bah[0] === 'hafazan') {
+      return (
+        <Senarai
+          key="hafazan"
+          k={kandungan}
+          hafazan={simpanan}
+          kategoriId={null}
+          buka={(sasaran) => pergi(`hafaz/${sasaran}`)}
+          kembali={kembali}
+        />
+      );
+    }
+
+    if (bah[0] === 'tetapan') {
+      return (
+        <Tetapan
+          s={simpanan}
+          km={kemaskini}
+          kembali={kembali}
+          tentang={() => pergi('tentang')}
+        />
+      );
+    }
+
+    if (bah[0] === 'tentang') {
+      return <Tentang s={simpanan} kembali={kembali} />;
+    }
+
     return (
-      <Senarai
-        key="semua"
+      <Utama
         k={kandungan}
-        hafazan={null}
-        kategoriId={null}
-        buka={(sasaran) => pergi(`baca/${sasaran}/0`)}
-        kembali={kembali}
-      />
-    );
-  }
-
-  if (bah[0] === 'kategori' && bah[1]) {
-    return (
-      <Senarai
-        key={`kategori-${bah[1]}`}
-        k={kandungan}
-        hafazan={null}
-        kategoriId={bah[1]}
-        buka={(sasaran) => pergi(`baca/${sasaran}/0`)}
-        kembali={kembali}
-      />
-    );
-  }
-
-  if (bah[0] === 'hafazan') {
-    return (
-      <Senarai
-        key="hafazan"
-        k={kandungan}
-        hafazan={simpanan}
-        kategoriId={null}
-        buka={(sasaran) => pergi(`hafaz/${sasaran}`)}
-        kembali={kembali}
-      />
-    );
-  }
-
-  if (bah[0] === 'tetapan') {
-    return (
-      <Tetapan
         s={simpanan}
         km={kemaskini}
-        kembali={kembali}
-        tentang={() => pergi('tentang')}
+        gelap={gelap}
+        pergi={pergi}
+        pergiTab={pergiTab}
+        peringatanAktif={peringatanAktif}
+        tutupPeringatan={() => setPeringatanAktif(null)}
       />
     );
-  }
-
-  if (bah[0] === 'tentang') {
-    return <Tentang s={simpanan} kembali={kembali} />;
-  }
+  };
 
   return (
-    <Utama
-      k={kandungan}
-      s={simpanan}
-      km={kemaskini}
-      gelap={gelap}
-      pergi={pergi}
-      pergiTab={pergiTab}
-      peringatanAktif={peringatanAktif}
-      tutupPeringatan={() => setPeringatanAktif(null)}
-    />
+    <>
+      {skrin()}
+      <MobileBottomNav aktif={tabAktif(timbunan.map((t) => t.laluan))} pergiTab={pergiTab} />
+    </>
   );
 }
 

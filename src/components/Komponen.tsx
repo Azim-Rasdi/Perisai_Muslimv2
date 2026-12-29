@@ -10,12 +10,13 @@ import {
   Square,
   Volume2,
 } from 'lucide-react';
+import type { Tab } from '../lib/laluan';
 import { Item } from '../lib/kandungan';
 import { Keluaran } from '../lib/kemaskini';
 import { Pemain } from '../lib/pemain';
 import { Simpanan } from '../lib/simpanan';
 
-export type TabUtama = 'utama' | 'semua' | 'kegemaran' | 'hafazan';
+export type TabUtama = Tab;
 
 interface TopBarProps {
   aktif: TabUtama | 'tetapan';
@@ -111,7 +112,7 @@ export function MobileBottomNav({
   aktif,
   pergiTab,
 }: {
-  aktif: TabUtama;
+  aktif: TabUtama | null;
   pergiTab: (tab: TabUtama) => void;
 }) {
   const item: Array<{ id: TabUtama; label: string; ikon: (aktif: boolean) => React.ReactNode }> = [
@@ -154,6 +155,7 @@ export function MobileBottomNav({
             key={t.id}
             type="button"
             onClick={() => pergiTab(t.id)}
+            aria-current={dipilih ? 'page' : undefined}
             className={`h-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-display font-medium whitespace-nowrap transition-colors cursor-pointer ${
               dipilih ? 'text-[var(--utama)] font-semibold' : 'text-[var(--pudar)]'
             }`}
@@ -237,7 +239,7 @@ export function Halaman({
   children,
 }: HalamanProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--latar)] text-[var(--dakwat)]">
+    <div className="min-h-screen flex flex-col pb-14 md:pb-0 bg-[var(--latar)] text-[var(--dakwat)]">
       <header className="sticky top-0 z-30 backdrop-blur-md bg-[var(--latar)]/90">
         <div
           className={`${maxWidthClass} mx-auto w-full px-4 sm:px-6 h-14 flex items-center justify-between gap-3`}
@@ -282,7 +284,7 @@ export function Halaman({
       <main className={`flex-1 w-full ${maxWidthClass} mx-auto`}>{children}</main>
 
       {bawah && (
-        <div className="sticky bottom-0 z-30 w-full backdrop-blur-md bg-[var(--kad)]/92 border-t border-[var(--garis)]">
+        <div className="sticky bottom-14 md:bottom-0 z-30 w-full backdrop-blur-md bg-[var(--kad)]/92 border-t border-[var(--garis)]">
           <div className={`${maxWidthClass} mx-auto w-full`}>{bawah}</div>
         </div>
       )}
