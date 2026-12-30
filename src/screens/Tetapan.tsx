@@ -243,6 +243,16 @@ export function Tentang({ s, kembali }: { s: Simpanan; kembali: () => void }) {
                 {p}
               </p>
             ))}
+            <p
+              className="text-[var(--dakwat)]"
+              style={{ fontSize: `${18 * s.skala}px`, lineHeight: `${28 * s.skala}px` }}
+            >
+              Ikon Memuji Allah oleh ddara daripada{' '}
+              <a href="https://icons8.com" target="_blank" rel="noreferrer" className="underline font-semibold">
+                Icons8
+              </a>
+              .
+            </p>
           </div>
         </Kad>
       </div>
