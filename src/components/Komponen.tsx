@@ -7,6 +7,7 @@ import {
   Gauge,
   Heart,
   Home,
+  Play,
   Settings,
   Square,
   Volume2,
@@ -306,7 +307,17 @@ export function BarAudio({ p, s }: { p: Pemain; s: Simpanan }) {
           ikon={<Square className="w-4 h-4 fill-current" />}
           className="w-full min-h-[48px]"
         />
-        <ButangKelajuan p={p} s={s} className="w-full min-h-[48px]" />
+        {p.dijeda ? (
+          <Butang
+            teks="Sambung"
+            tekan={() => p.sambung()}
+            ikon={<Play className="w-4 h-4 fill-current" />}
+            className="w-full min-h-[48px]"
+            penuh={false}
+          />
+        ) : (
+          <ButangKelajuan p={p} s={s} className="w-full min-h-[48px]" />
+        )}
       </DuaButang>
     </div>
   );

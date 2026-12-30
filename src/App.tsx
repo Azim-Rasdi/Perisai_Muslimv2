@@ -5,6 +5,7 @@ import { Kemaskini } from './lib/kemaskini';
 import { LALUAN_TAB, Tab, tabAktif } from './lib/laluan';
 import { Pemain } from './lib/pemain';
 import { hantarPemberitahuan, susunPeringatan } from './lib/peringatan';
+import { pasangSesiMedia } from './lib/sesiMedia';
 import { ModPaparan, Simpanan, Waktu } from './lib/simpanan';
 import { pasangButangUndur } from './lib/undur';
 import { Bacaan } from './screens/Bacaan';
@@ -93,13 +94,16 @@ export function App() {
       if (document.visibilityState === 'visible') {
         simpanan.segarkanHari();
         void kemaskini.semakHarian();
-      } else {
-        pemain.henti();
       }
     };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, [simpanan, kemaskini, pemain]);
+  }, [simpanan, kemaskini]);
+
+  useEffect(() => {
+    if (!kandungan) return;
+    return pasangSesiMedia(pemain, (id) => kandungan.tajukDoa(id));
+  }, [kandungan, pemain]);
 
   const [timbunan, setTimbunan] = useState<LaluanMasuk[]>([
     { laluan: 'utama', kegemaranSnapshot: [] },
