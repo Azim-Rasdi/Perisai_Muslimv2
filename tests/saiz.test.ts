@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Simpanan, SKALA } from '../src/lib/simpanan';
+import { KELAJUAN, Simpanan, SKALA } from '../src/lib/simpanan';
 
 const stor = new Map<string, string>();
 beforeEach(() => {
@@ -38,5 +38,26 @@ describe('saiz tulisan', () => {
   it('kembali kepada saiz asal jika simpanan rosak', () => {
     stor.set('perisai:skala', '"x"');
     expect(new Simpanan().skala).toBe(1.2);
+  });
+});
+
+describe('kelajuan rakaman', () => {
+  it('bermula pada kelajuan biasa', () => {
+    expect(new Simpanan().kelajuan).toBe(1);
+  });
+
+  it.each([...KELAJUAN])('mengingati kelajuan %s selepas aplikasi dibuka semula', (k) => {
+    new Simpanan().tetapkanKelajuan(k);
+    expect(new Simpanan().kelajuan).toBe(k);
+  });
+
+  it.each([['true', 0.75], ['false', 1]])('mengekalkan tetapan lama perlahan=%s', (lama, k) => {
+    stor.set('perisai:perlahan', lama);
+    expect(new Simpanan().kelajuan).toBe(k);
+  });
+
+  it('kembali kepada biasa jika simpanan rosak', () => {
+    stor.set('perisai:kelajuan', '9');
+    expect(new Simpanan().kelajuan).toBe(1);
   });
 });

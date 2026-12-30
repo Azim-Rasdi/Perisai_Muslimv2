@@ -7,11 +7,11 @@ export class Pemain {
 
   private giliran: number[] = [];
   private audio: HTMLAudioElement | null = null;
-  private readonly perlahan: () => boolean;
+  private readonly kelajuan: () => number;
   private listeners = new Set<() => void>();
 
-  constructor(perlahan: () => boolean) {
-    this.perlahan = perlahan;
+  constructor(kelajuan: () => number) {
+    this.kelajuan = kelajuan;
   }
 
   subscribe(fn: () => void): () => void {
@@ -42,7 +42,7 @@ export class Pemain {
 
     try {
       const el = new Audio(`/audio/${id}.mp3`);
-      el.playbackRate = this.perlahan() ? 0.75 : 1;
+      el.playbackRate = this.kelajuan();
       el.onended = () => {
         this.seterusnya();
       };
@@ -69,7 +69,7 @@ export class Pemain {
   kemasKiniKelajuan(): void {
     if (!this.audio) return;
     try {
-      this.audio.playbackRate = this.perlahan() ? 0.75 : 1;
+      this.audio.playbackRate = this.kelajuan();
     } catch {
       // Abaikan jika pelayar tidak menyokong pelarasan kelajuan
     }

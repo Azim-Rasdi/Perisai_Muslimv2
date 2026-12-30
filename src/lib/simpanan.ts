@@ -52,6 +52,21 @@ function bacaTahapSaiz(): number {
   return tahap === -1 ? SAIZ_ASAL : tahap;
 }
 
+/** Kelajuan rakaman, mengikut susunan butang di bar audio. */
+export const KELAJUAN = [1, 1.25, 0.75] as const;
+export type Kelajuan = (typeof KELAJUAN)[number];
+export const TAJUK_KELAJUAN: Record<Kelajuan, string> = {
+  1: 'Biasa',
+  1.25: 'Cepat (1.25x)',
+  0.75: 'Perlahan (0.75x)',
+};
+
+/** Sehingga versi 1.3.3 hanya ada pilihan perlahan atau tidak. */
+function bacaKelajuan(): Kelajuan {
+  const nilai = bacaJson<unknown>('kelajuan', bacaJson<unknown>('perlahan', false) === true ? 0.75 : 1);
+  return KELAJUAN.find((x) => x === nilai) ?? 1;
+}
+
 const PREFIX = 'perisai:';
 const KIRAAN_PREFIX = 'kiraan/';
 
@@ -81,7 +96,7 @@ export interface KeadaanSimpanan {
   kegemaran: number[];
   hafal: number[];
   tempat: Tempat | null;
-  perlahan: boolean;
+  kelajuan: Kelajuan;
   kiraan: Record<string, number>;
   peringatan: Record<Waktu, Tetap>;
 }
@@ -122,7 +137,7 @@ export class Simpanan {
   kegemaran: number[];
   hafal: number[];
   tempat: Tempat | null;
-  perlahan: boolean;
+  kelajuan: Kelajuan;
   private kiraanMap: Record<string, number> = {};
   peringatan: Record<Waktu, Tetap>;
 
@@ -143,7 +158,7 @@ export class Simpanan {
     const tempatIndeks = bacaJson<number>('tempat-indeks', 0);
     this.tempat = tempatKunci ? { kunci: tempatKunci, indeks: tempatIndeks } : null;
 
-    this.perlahan = Boolean(bacaJson<boolean>('perlahan', false));
+    this.kelajuan = bacaKelajuan();
 
     const peringatanAsal = {} as Record<Waktu, Tetap>;
     for (const w of WAKTU_SENARAI) {
@@ -232,9 +247,9 @@ export class Simpanan {
     this.emit();
   }
 
-  tetapkanPerlahan(ya: boolean): void {
-    this.perlahan = ya;
-    tulisJson('perlahan', ya);
+  tetapkanKelajuan(k: Kelajuan): void {
+    this.kelajuan = k;
+    tulisJson('kelajuan', k);
     this.emit();
   }
 

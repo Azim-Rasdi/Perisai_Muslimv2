@@ -40,7 +40,7 @@ export function App() {
   const [ralatMuat, setRalatMuat] = useState(false);
 
   const simpanan = useMemo(() => new Simpanan(), []);
-  const pemain = useMemo(() => new Pemain(() => simpanan.perlahan), [simpanan]);
+  const pemain = useMemo(() => new Pemain(() => simpanan.kelajuan), [simpanan]);
   const kemaskini = useMemo(() => new Kemaskini(), []);
 
   const [, setTick] = useState(0);
