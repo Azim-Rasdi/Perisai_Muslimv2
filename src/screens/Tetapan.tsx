@@ -18,6 +18,7 @@ import {
   sokongPemberitahuan,
 } from '../lib/peringatan';
 import {
+  TAJUK_KELAJUAN,
   ModPaparan,
   Simpanan,
   TAJUK_MOD,
@@ -117,17 +118,16 @@ export function Tetapan({ s, km, kembali, tentang }: TetapanProps) {
             <section className="flex flex-col gap-2.5">
               <TajukSeksyen teks="Kelajuan rakaman" />
               <Kad>
-                <BarisPilihan
-                  teks="Biasa"
-                  dipilih={!s.perlahan}
-                  pilih={() => s.tetapkanPerlahan(false)}
-                />
-                <GarisBaris />
-                <BarisPilihan
-                  teks="Perlahan"
-                  dipilih={s.perlahan}
-                  pilih={() => s.tetapkanPerlahan(true)}
-                />
+                {([0.75, 1, 1.25] as const).map((k, i) => (
+                  <div key={k}>
+                    {i > 0 && <GarisBaris />}
+                    <BarisPilihan
+                      teks={TAJUK_KELAJUAN[k]}
+                      dipilih={s.kelajuan === k}
+                      pilih={() => s.tetapkanKelajuan(k)}
+                    />
+                  </div>
+                ))}
               </Kad>
             </section>
           </div>

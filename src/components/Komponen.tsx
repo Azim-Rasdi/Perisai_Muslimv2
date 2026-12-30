@@ -15,7 +15,7 @@ import type { Tab } from '../lib/laluan';
 import { Item } from '../lib/kandungan';
 import { Keluaran } from '../lib/kemaskini';
 import { Pemain } from '../lib/pemain';
-import { Simpanan } from '../lib/simpanan';
+import { KELAJUAN, Simpanan, TAJUK_KELAJUAN } from '../lib/simpanan';
 
 export type TabUtama = Tab;
 
@@ -323,9 +323,9 @@ export function ButangKelajuan({
 }) {
   return (
     <Butang
-      teks={s.perlahan ? 'Kelajuan: Perlahan' : 'Kelajuan: Biasa'}
+      teks={`Kelajuan: ${TAJUK_KELAJUAN[s.kelajuan]}`}
       tekan={() => {
-        s.tetapkanPerlahan(!s.perlahan);
+        s.tetapkanKelajuan(KELAJUAN[(KELAJUAN.indexOf(s.kelajuan) + 1) % KELAJUAN.length]!);
         p.kemasKiniKelajuan();
       }}
       ikon={<Gauge className="w-5 h-5" strokeWidth={1.9} />}
