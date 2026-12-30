@@ -7,107 +7,20 @@ import {
   Gauge,
   Heart,
   Home,
+  Settings,
   Square,
   Volume2,
 } from 'lucide-react';
+import type { Tab } from '../lib/laluan';
 import { Item } from '../lib/kandungan';
 import { Keluaran } from '../lib/kemaskini';
 import { Pemain } from '../lib/pemain';
 import { Simpanan } from '../lib/simpanan';
 
-export type TabUtama = 'utama' | 'semua' | 'kegemaran' | 'hafazan';
+export type TabUtama = Tab;
 
-interface TopBarProps {
-  aktif: TabUtama | 'tetapan';
-  pergiUtama: () => void;
-  pergiTab: (tab: TabUtama) => void;
-  pergiTetapan: () => void;
-}
-
-/** Bar navigasi atas tiga zon: jenama satu baris, 4 pautan ringkas, 1 butang tindakan utama. */
-export function TopBar({ aktif, pergiUtama, pergiTab, pergiTetapan }: TopBarProps) {
-  const pautan: Array<{ id: TabUtama; label: string }> = [
-    { id: 'utama', label: 'Utama' },
-    { id: 'semua', label: 'Semua Doa' },
-    { id: 'kegemaran', label: 'Kegemaran' },
-    { id: 'hafazan', label: 'Hafazan' },
-  ];
-
-  return (
-    <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-[var(--latar)]/90 border-b border-[var(--garis)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between gap-8">
-        <button
-          type="button"
-          onClick={pergiUtama}
-          className="font-display inline-flex items-center gap-2.5 text-[19px] font-bold tracking-tight text-[var(--dakwat)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--utama)]"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 32 32"
-            className="w-7 h-7 shrink-0"
-          >
-            <path
-              d="M16 3L27 6.8V15.8C27 22.3 22.4 26.9 16 29.5C9.6 26.9 5 22.3 5 15.8V6.8L16 3Z"
-              fill="var(--utama)"
-            />
-            <path
-              d="M18.6 10.4A5.8 5.8 0 1 0 18.6 21.2A4.8 4.8 0 1 1 18.6 10.4Z"
-              fill="var(--atas-utama)"
-            />
-            <circle cx="20.4" cy="15.8" r="1.4" fill="var(--aktif)" />
-          </svg>
-          <span>Perisai Muslim</span>
-        </button>
-
-        <nav
-          aria-label="Navigasi utama"
-          className="hidden md:flex items-center gap-7 text-[15px] font-display font-medium"
-        >
-          {pautan.map((item) => {
-            const dipilih = aktif === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => pergiTab(item.id)}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--utama)] ${
-                  dipilih
-                    ? 'text-[var(--utama)] font-semibold'
-                    : 'text-[var(--pudar)] hover:text-[var(--dakwat)]'
-                }`}
-              >
-                {item.label}
-                {dipilih && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--utama)]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={pergiTetapan}
-            style={{
-              backgroundColor: aktif === 'tetapan' ? 'var(--lembut)' : 'var(--utama)',
-              color: aktif === 'tetapan' ? 'var(--dakwat)' : 'var(--atas-utama)',
-            }}
-            className="font-display px-4 py-2 min-h-[42px] rounded-[4px] text-[14px] font-semibold whitespace-nowrap shrink-0 transition-opacity duration-150 hover:opacity-90 cursor-pointer rx-focus-ring"
-          >
-            Tetapan
-          </button>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-/** Bar navigasi bawah ringkas untuk telefon sahaja. */
-export function MobileBottomNav({
+/** Bar navigasi bawah, kekal pada setiap skrin. */
+export function NavBawah({
   aktif,
   pergiTab,
 }: {
@@ -140,29 +53,37 @@ export function MobileBottomNav({
       label: 'Hafazan',
       ikon: (a) => <BookCheck className="w-5 h-5" strokeWidth={a ? 2.25 : 1.75} />,
     },
+    {
+      id: 'tetapan',
+      label: 'Tetapan',
+      ikon: (a) => <Settings className="w-5 h-5" strokeWidth={a ? 2.25 : 1.75} />,
+    },
   ];
 
   return (
     <nav
-      aria-label="Navigasi mudah alih"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 backdrop-blur-md bg-[var(--kad)]/92 border-t border-[var(--garis)] grid grid-cols-4 items-center"
+      aria-label="Navigasi utama"
+      className="fixed bottom-0 left-0 right-0 z-40 h-14 backdrop-blur-md bg-[var(--kad)]/92 border-t border-[var(--garis)]"
     >
-      {item.map((t) => {
-        const dipilih = aktif === t.id;
-        return (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => pergiTab(t.id)}
-            className={`h-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-display font-medium whitespace-nowrap transition-colors cursor-pointer ${
-              dipilih ? 'text-[var(--utama)] font-semibold' : 'text-[var(--pudar)]'
-            }`}
-          >
-            {t.ikon(dipilih)}
-            <span>{t.label}</span>
-          </button>
-        );
-      })}
+      <div className="h-full max-w-2xl mx-auto grid grid-cols-5 items-center">
+        {item.map((t) => {
+          const dipilih = aktif === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => pergiTab(t.id)}
+              aria-current={dipilih ? 'page' : undefined}
+              className={`h-full flex flex-col items-center justify-center gap-0.5 text-[11px] font-display font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                dipilih ? 'text-[var(--utama)] font-semibold' : 'text-[var(--pudar)]'
+              }`}
+            >
+              {t.ikon(dipilih)}
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 }
@@ -237,7 +158,7 @@ export function Halaman({
   children,
 }: HalamanProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--latar)] text-[var(--dakwat)]">
+    <div className="min-h-screen flex flex-col pb-14 bg-[var(--latar)] text-[var(--dakwat)]">
       <header className="sticky top-0 z-30 backdrop-blur-md bg-[var(--latar)]/90">
         <div
           className={`${maxWidthClass} mx-auto w-full px-4 sm:px-6 h-14 flex items-center justify-between gap-3`}
@@ -282,7 +203,7 @@ export function Halaman({
       <main className={`flex-1 w-full ${maxWidthClass} mx-auto`}>{children}</main>
 
       {bawah && (
-        <div className="sticky bottom-0 z-30 w-full backdrop-blur-md bg-[var(--kad)]/92 border-t border-[var(--garis)]">
+        <div className="sticky bottom-14 z-30 w-full backdrop-blur-md bg-[var(--kad)]/92 border-t border-[var(--garis)]">
           <div className={`${maxWidthClass} mx-auto w-full`}>{bawah}</div>
         </div>
       )}

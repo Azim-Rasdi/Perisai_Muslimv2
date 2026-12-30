@@ -308,8 +308,8 @@ function KadDoa({
         <p
           className="text-[var(--pudar)]"
           style={{
-            fontSize: `${14 * s.skala}px`,
-            lineHeight: `${22 * s.skala}px`,
+            fontSize: `${Math.max(12, 14 * s.skala)}px`,
+            lineHeight: `${Math.max(18, 22 * s.skala)}px`,
           }}
         >
           Sumber: {doa.rujukan}

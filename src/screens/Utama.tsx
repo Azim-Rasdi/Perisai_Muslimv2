@@ -13,10 +13,7 @@ import {
   Butang,
   Kad,
   KadVersiBaharu,
-  MobileBottomNav,
   Petak,
-  TabUtama,
-  TopBar,
 } from '../components/Komponen';
 import { KATEGORI, Kandungan } from '../lib/kandungan';
 import { Kemaskini } from '../lib/kemaskini';
@@ -28,7 +25,6 @@ interface UtamaProps {
   km: Kemaskini;
   gelap: boolean;
   pergi: (halaman: string) => void;
-  pergiTab: (tab: TabUtama) => void;
   peringatanAktif: Waktu | null;
   tutupPeringatan: () => void;
 }
@@ -39,7 +35,6 @@ export function Utama({
   km,
   gelap,
   pergi,
-  pergiTab,
   peringatanAktif,
   tutupPeringatan,
 }: UtamaProps) {
@@ -57,30 +52,20 @@ export function Utama({
   const hasilCari = useMemo(() => (sedangCari ? k.cari(carian) : []), [k, carian, sedangCari]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--latar)] text-[var(--dakwat)]">
-      <TopBar
-        aktif="utama"
-        pergiUtama={() => pergiTab('utama')}
-        pergiTab={pergiTab}
-        pergiTetapan={() => pergi('tetapan')}
-      />
-
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-7 pb-24 md:pb-12 flex flex-col gap-6">
-        {/* Bar Atas: Tajuk ringkas + Carian pantas + Mod gelap 1-klik */}
-        <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <p className="font-display text-[13px] font-semibold text-[var(--pudar)] tabular-nums">
-              Hisnul Muslim · {k.bab.length} bab · {k.doa.size} doa
-            </p>
-            <h1
-              className="font-display text-[26px] sm:text-[32px] leading-[1.15] font-bold tracking-tight text-[var(--dakwat)] mt-0.5"
-              style={{ textWrap: 'balance' }}
-            >
+    <div className="min-h-dvh flex flex-col pb-14 bg-[var(--latar)] text-[var(--dakwat)]">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-2.5 sm:py-4 flex flex-col gap-2.5">
+        {/* Tajuk sebaris dan carian, dipadatkan supaya ikon mendapat baki skrin */}
+        <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex items-baseline justify-between sm:justify-start gap-3 px-0.5 max-sm:pendek:sr-only">
+            <h1 className="font-display text-[19px] sm:text-[22px] leading-tight font-bold tracking-tight">
               Doa &amp; Zikir Harian
             </h1>
+            <p className="font-display text-[12px] sm:text-[13px] font-semibold text-[var(--pudar)] tabular-nums whitespace-nowrap">
+              {k.bab.length} bab · {k.doa.size} doa
+            </p>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full lg:w-[420px]">
+          <div className="flex items-center gap-2 w-full sm:w-[340px]">
             <div className="relative flex-1">
               <label htmlFor="carian-utama" className="sr-only">
                 Cari doa atau bab
@@ -206,7 +191,7 @@ export function Utama({
               <button
                 type="button"
                 onClick={() => pergi(`baca/${tempatSesi.kunci}/${tempatSesi.indeks}`)}
-                className="group w-full rounded-[8px] bg-[var(--kad)] border border-[var(--garis)] px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors duration-150 hover:border-[var(--utama)] rx-focus-ring"
+                className="group w-full rounded-[8px] bg-[var(--kad)] border border-[var(--garis)] px-3 py-1.5 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors duration-150 hover:border-[var(--utama)] rx-focus-ring"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
@@ -218,8 +203,8 @@ export function Utama({
                   >
                     <Bookmark className="w-4 h-4" strokeWidth={2} />
                   </span>
-                  <div className="min-w-0 flex items-baseline gap-2 flex-wrap">
-                    <span className="font-display text-[15px] font-bold text-[var(--dakwat)]">
+                  <div className="min-w-0 flex items-baseline gap-2">
+                    <span className="font-display text-[15px] font-bold text-[var(--dakwat)] whitespace-nowrap">
                       Sambung bacaan
                     </span>
                     <span className="text-[14px] text-[var(--pudar)] truncate">
@@ -231,41 +216,34 @@ export function Utama({
               </button>
             )}
 
-            {/* Pek Ikon Kategori Hisnul Muslim — berpusat dan memenuhi skrin */}
+            {/* Grid memenuhi baki skrin; baris hanya melebihi skrin jika ruang terlalu sempit */}
             <section
               aria-label="Kategori Hisnul Muslim"
-              className="flex-1 flex flex-col justify-center"
+              className="flex-1 grid auto-rows-fr gap-2 sm:gap-3 grid-cols-6 sm:portrait:grid-cols-8 sm:landscape:grid-cols-12"
             >
-              <div className="flex flex-wrap justify-center gap-3 sm:gap-4 w-full">
-                {KATEGORI.map((kat) => (
-                  <button
-                    key={kat.id}
-                    type="button"
-                    onClick={() => pergi(`kategori/${kat.id}`)}
-                    style={{ boxShadow: 'var(--rx-shadow-card)' }}
-                    className="group w-[calc(50%-6px)] sm:w-[calc(33.333%-11px)] lg:w-[calc(25%-12px)] min-h-[126px] sm:min-h-[156px] rounded-[8px] bg-[var(--kad)] border border-[var(--garis)] p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-2.5 cursor-pointer transition-colors duration-150 hover:border-[var(--utama)] active:scale-[0.99] rx-focus-ring"
-                  >
+              {KATEGORI.map((kat) => (
+                <button
+                  key={kat.id}
+                  type="button"
+                  onClick={() => pergi(`kategori/${kat.id}`)}
+                  style={{ boxShadow: 'var(--rx-shadow-card)' }}
+                  className="group col-span-2 max-sm:nth-10:col-start-2 sm:portrait:nth-9:col-start-2 sm:landscape:nth-7:col-start-2 min-w-0 rounded-[8px] bg-[var(--kad)] border border-[var(--garis)] px-1 pt-1.5 pb-1.5 flex flex-col items-center text-center gap-1 cursor-pointer transition-colors duration-150 hover:border-[var(--utama)] active:scale-[0.99] rx-focus-ring"
+                >
+                  <span className="relative flex-1 min-h-12 pendek:min-h-9 w-full">
                     <IkonKategori
                       id={kat.id}
-                      className="w-12 h-12 sm:w-14 sm:h-14 transition-transform duration-150 group-hover:scale-105"
+                      className="absolute inset-0 w-full h-full object-contain transition-transform duration-150 group-hover:scale-105"
                     />
-                    <div className="min-w-0 w-full">
-                      <div className="font-display text-[15px] sm:text-[16px] leading-snug font-semibold text-[var(--dakwat)]">
-                        {kat.tajuk}
-                      </div>
-                      <div className="text-[12px] sm:text-[13px] text-[var(--pudar)] tabular-nums mt-0.5">
-                        {kat.babIds.length} bab
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
+                  </span>
+                  <span className="min-h-[2.3em] flex items-center font-display text-[14px] sm:text-[16px] pendek:text-[14px] leading-[1.15] font-semibold text-[var(--dakwat)]">
+                    {kat.tajuk}
+                  </span>
+                </button>
+              ))}
             </section>
           </>
         )}
       </main>
-
-      <MobileBottomNav aktif="utama" pergiTab={pergiTab} />
     </div>
   );
 }

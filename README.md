@@ -39,3 +39,4 @@ Kunci tandatangan disimpan dalam *repository secrets* sahaja: `ANDROID_KEYSTORE_
 | Teks Arab dan rakaman | [rn0x/Adhkar-json](https://github.com/rn0x/Adhkar-json), bacaan Hamad Ad-Duraihim |
 | Semakan ayat Al-Quran | [Tanzil](https://tanzil.net) |
 | Fon | Scheherazade New dan Andika (SIL, lesen OFL, lihat `lesen/`) |
+| Ikon Memuji Allah | ddara daripada [Icons8](https://icons8.com) (percuma dengan pautan kredit, PNG 100 px) |
