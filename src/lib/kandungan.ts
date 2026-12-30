@@ -118,6 +118,11 @@ export class Kandungan {
     return { kunci, tajuk, item };
   }
 
+  /** Tajuk bab bagi satu doa, untuk pemberitahuan semasa rakaman dimainkan. */
+  tajukDoa(id: number): string {
+    return this.bab.find((b) => b.doa.includes(id))?.tajuk ?? 'Doa';
+  }
+
   /** Cari pada tajuk dahulu, kemudian pada maksud doa. Setiap perkataan mesti dijumpai. */
   cari(soalan: string): Bab[] {
     const kata = biasa(soalan)
