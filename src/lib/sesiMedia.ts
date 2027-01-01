@@ -46,7 +46,9 @@ export function pasangSesiMedia(
 
   const segerak = () => {
     if (pemain.idSemasa !== null) {
-      const t = tajuk(pemain.idSemasa);
+      const jumlah = pemain.jumlahUlangan;
+      const kiraan = jumlah > 1 ? ` (${pemain.ulangan} / ${jumlah})` : '';
+      const t = tajuk(pemain.idSemasa) + kiraan;
       if (t !== tajukDihantar) {
         tajukDihantar = t;
         void sesi

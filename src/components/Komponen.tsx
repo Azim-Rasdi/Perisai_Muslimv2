@@ -9,6 +9,7 @@ import {
   Home,
   Play,
   Settings,
+  SkipForward,
   Square,
   Volume2,
 } from 'lucide-react';
@@ -300,6 +301,23 @@ export function BarAudio({ p, s }: { p: Pemain; s: Simpanan }) {
 
   return (
     <div className="w-full px-4 py-3">
+      {(p.jumlahUlangan > 1 || p.adaSeterusnya) && (
+        <div className="flex items-center justify-between gap-3 min-h-[44px] mb-2">
+          <span className="font-display text-[16px] font-bold tabular-nums text-[var(--dakwat)]">
+            {p.jumlahUlangan > 1 && `Ulangan ${p.ulangan} / ${p.jumlahUlangan}`}
+          </span>
+          {p.adaSeterusnya && (
+            <button
+              type="button"
+              onClick={() => p.langkau()}
+              className="font-display min-h-[44px] px-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--utama)] cursor-pointer rx-focus-ring"
+            >
+              Doa seterusnya
+              <SkipForward className="w-4 h-4" strokeWidth={2} />
+            </button>
+          )}
+        </div>
+      )}
       <DuaButang>
         <Butang
           teks="Berhenti"

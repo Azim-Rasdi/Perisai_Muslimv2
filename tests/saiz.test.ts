@@ -41,6 +41,14 @@ describe('saiz tulisan', () => {
   });
 });
 
+describe('ulangan zikir 100 kali', () => {
+  it('bermula pada 10 dan mengingati pilihan', () => {
+    expect(new Simpanan().ulangSeratus).toBe(10);
+    new Simpanan().tetapkanUlangSeratus(100);
+    expect(new Simpanan().ulangSeratus).toBe(100);
+  });
+});
+
 describe('kelajuan rakaman', () => {
   it('bermula pada kelajuan biasa', () => {
     expect(new Simpanan().kelajuan).toBe(1);

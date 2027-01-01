@@ -3,6 +3,7 @@
 Aplikasi web React dalam Bahasa Malaysia untuk membaca, mendengar dan menghafal doa serta zikir *Hisnul Muslim*. Direka untuk warga emas: tulisan besar, butang berlabel, dan setiap bab ditatal terus dari awal hingga akhir.
 
 - 132 bab, 267 doa: teks Arab, maksud, sumber dan rakaman bacaan
+- Rakaman diulang secara automatik mengikut bilangan doa (3, 4, 7, 10; zikir 100 kali boleh dipilih 10 atau 100)
 - Rakaman terus dimainkan apabila skrin ditutup, dengan kawalan pada pemberitahuan
 - Zikir Pagi, Zikir Petang, Sebelum Tidur, Semua Doa (dengan carian), Doa Kegemaran, Sambung Bacaan
 - Butang A− dan A+ sentiasa kelihatan semasa membaca

@@ -8,9 +8,9 @@ import {
   NotaRakaman,
   TeksArab,
 } from '../components/Komponen';
-import { Item, Sesi, peringkatSemasa } from '../lib/kandungan';
+import { bolehPilihUlangan, Item, Sesi, peringkatSemasa, ulanganAudio } from '../lib/kandungan';
 import { Pemain } from '../lib/pemain';
-import { Simpanan } from '../lib/simpanan';
+import { Simpanan, ULANG_SERATUS } from '../lib/simpanan';
 
 interface BacaanProps {
   sesi: Sesi;
@@ -99,8 +99,15 @@ export function Bacaan({
     };
   }, [kiraKedudukan]);
 
+  // Tatal sekali bagi setiap doa; ulangan tidak menarik halaman kembali ke atas kad.
+  const ditatal = useRef<number | null>(null);
   useEffect(() => {
-    if (!p.berturutan || p.idSemasa === null) return;
+    if (!p.berturutan || p.idSemasa === null) {
+      ditatal.current = null;
+      return;
+    }
+    if (ditatal.current === p.idSemasa) return;
+    ditatal.current = p.idSemasa;
     const i = sesi.item.findIndex((it) => it.doa.id === p.idSemasa);
     if (i >= 0) {
       const el = itemRefs.current[i];
@@ -143,6 +150,10 @@ export function Bacaan({
                   p.main(
                     sesi.item.filter((it) => it.doa.adaAudio).map((it) => it.doa.id),
                     true,
+                    (id) => {
+                      const doa = sesi.item.find((it) => it.doa.id === id)?.doa;
+                      return doa ? ulanganAudio(doa, s.ulangSeratus) : 1;
+                    },
                   )
                 }
                 ikon={<Headphones className="w-5 h-5" strokeWidth={2} />}
@@ -262,7 +273,11 @@ function KadDoa({
           {doa.adaAudio && (
             <button
               type="button"
-              onClick={() => (main ? p.henti() : p.main([doa.id]))}
+              onClick={() =>
+                main
+                  ? p.henti()
+                  : p.main([doa.id], false, () => ulanganAudio(doa, s.ulangSeratus))
+              }
               aria-label={main ? 'Hentikan bacaan' : 'Dengar doa'}
               style={{
                 backgroundColor: main ? 'var(--utama)' : 'var(--kad)',
@@ -317,9 +332,42 @@ function KadDoa({
 
         <NotaRakaman item={item} />
 
+        {bolehPilihUlangan(doa) && <PilihUlangan s={s} />}
+
         {doa.kali > 1 && <Pembilang kunci={sesi.kunci} item={item} s={s} />}
       </div>
     </Kad>
+  );
+}
+
+/** Zikir 100 kali: audio diulang 100 kali, atau 10 kali dahulu jika masa terhad. */
+function PilihUlangan({ s }: { s: Simpanan }) {
+  return (
+    <div role="radiogroup" aria-label="Ulangan audio" className="flex flex-col gap-2">
+      <p className="font-display text-[14px] font-semibold text-[var(--pudar)]">Ulangan audio</p>
+      <div className="grid grid-cols-2 gap-2">
+        {ULANG_SERATUS.map((n) => {
+          const dipilih = s.ulangSeratus === n;
+          return (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={dipilih}
+              onClick={() => s.tetapkanUlangSeratus(n)}
+              className="font-display min-h-[48px] px-2 rounded-[4px] border text-[15px] font-semibold cursor-pointer rx-focus-ring"
+              style={{
+                backgroundColor: dipilih ? 'var(--aktif)' : 'var(--kad)',
+                color: dipilih ? 'var(--atas-aktif)' : 'var(--dakwat)',
+                borderColor: dipilih ? 'var(--utama)' : 'var(--garis)',
+              }}
+            >
+              {n === 10 ? '10 kali dahulu' : '100 kali'}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
