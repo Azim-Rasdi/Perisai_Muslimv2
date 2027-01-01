@@ -13,7 +13,7 @@ export enum Semakan {
 }
 
 export const REPO = 'Azim-Rasdi/Perisai_Muslimv2';
-export const VERSI_ASAL = '1.3.5';
+export const VERSI_ASAL = '1.3.6';
 
 const PREFIX = 'perisai:';
 
