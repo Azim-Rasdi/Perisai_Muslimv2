@@ -225,6 +225,32 @@ export const KATEGORI: Kategori[] = [
   },
 ];
 
+/**
+ * Rakaman yang dimainkan sekali sahaja walaupun doanya ada bilangan:
+ * 33, 41 (rukuk, sujud) ada bacaan tambahan yang belum disahkan; 69, 106 merangkumi seluruh set 33 kali;
+ * 119 (selepas witir) bacaan ketiganya berbeza; 254, 255, 258 ialah hadis kelebihan zikir.
+ */
+const RAKAMAN_SEKALI = new Set([33, 41, 69, 106, 119, 254, 255, 258]);
+
+/**
+ * Pembaca menyebut bilangan pada hujung rakaman ("tiga kali", "seratus kali").
+ * Salinan dalam `audio/ulang/` berhenti sebelum sebutan itu supaya ia tidak turut diulang.
+ */
+export const RAKAMAN_ULANG = new Set([
+  72, 80, 82, 83, 86, 87, 91, 92, 93, 94, 96, 97, 98, 99, 104, 130, 148,
+]);
+
+/** Zikir 100 kali yang audionya boleh diulang 10 atau 100 kali. */
+export function bolehPilihUlangan(doa: Doa): boolean {
+  return doa.adaAudio && doa.kali === 100 && !RAKAMAN_SEKALI.has(doa.id);
+}
+
+/** Berapa kali rakaman doa ini diulang secara automatik. */
+export function ulanganAudio(doa: Doa, seratus: number): number {
+  if (RAKAMAN_SEKALI.has(doa.id)) return 1;
+  return bolehPilihUlangan(doa) ? seratus : doa.kali;
+}
+
 /** Untuk zikir berperingkat (33, 33, 34): sebutan semasa dan bilangannya. */
 export function peringkatSemasa(
   peringkat: Array<[string, number]>,

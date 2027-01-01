@@ -67,6 +67,10 @@ function bacaKelajuan(): Kelajuan {
   return KELAJUAN.find((x) => x === nilai) ?? 1;
 }
 
+/** Ulangan audio bagi zikir 100 kali. */
+export const ULANG_SERATUS = [10, 100] as const;
+export type UlangSeratus = (typeof ULANG_SERATUS)[number];
+
 const PREFIX = 'perisai:';
 const KIRAAN_PREFIX = 'kiraan/';
 
@@ -97,6 +101,7 @@ export interface KeadaanSimpanan {
   hafal: number[];
   tempat: Tempat | null;
   kelajuan: Kelajuan;
+  ulangSeratus: UlangSeratus;
   kiraan: Record<string, number>;
   peringatan: Record<Waktu, Tetap>;
 }
@@ -138,6 +143,7 @@ export class Simpanan {
   hafal: number[];
   tempat: Tempat | null;
   kelajuan: Kelajuan;
+  ulangSeratus: UlangSeratus;
   private kiraanMap: Record<string, number> = {};
   peringatan: Record<Waktu, Tetap>;
 
@@ -159,6 +165,7 @@ export class Simpanan {
     this.tempat = tempatKunci ? { kunci: tempatKunci, indeks: tempatIndeks } : null;
 
     this.kelajuan = bacaKelajuan();
+    this.ulangSeratus = bacaJson<unknown>('ulang-seratus', 10) === 100 ? 100 : 10;
 
     const peringatanAsal = {} as Record<Waktu, Tetap>;
     for (const w of WAKTU_SENARAI) {
@@ -244,6 +251,12 @@ export class Simpanan {
     this.tempat = null;
     hapusKunci('tempat-kunci');
     hapusKunci('tempat-indeks');
+    this.emit();
+  }
+
+  tetapkanUlangSeratus(n: UlangSeratus): void {
+    this.ulangSeratus = n;
+    tulisJson('ulang-seratus', n);
     this.emit();
   }
 

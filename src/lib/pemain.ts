@@ -1,3 +1,5 @@
+import { RAKAMAN_ULANG } from './kandungan';
+
 /** Memainkan rakaman doa satu demi satu. */
 export class Pemain {
   idSemasa: number | null = null;
@@ -6,7 +8,10 @@ export class Pemain {
   ralat = false;
   /** Dijeda dari pemberitahuan, atau oleh telefon semasa ada panggilan. */
   dijeda = false;
+  /** Ulangan keberapa bagi doa semasa, bermula dari 1. */
+  ulangan = 1;
 
+  private bilangan: (id: number) => number = () => 1;
   private giliran: number[] = [];
   private audio: HTMLAudioElement | null = null;
   private readonly kelajuan: () => number;
@@ -27,15 +32,43 @@ export class Pemain {
     for (const fn of this.listeners) fn();
   }
 
-  main(ids: number[], berturutan = false): void {
+  /** Jumlah ulangan doa semasa; dibaca setiap kali supaya pilihan 10 atau 100 terus berkuat kuasa. */
+  get jumlahUlangan(): number {
+    if (this.idSemasa === null) return 1;
+    return Math.max(this.ulangan, this.bilangan(this.idSemasa));
+  }
+
+  get adaSeterusnya(): boolean {
+    return this.giliran.length > 0;
+  }
+
+  main(ids: number[], berturutan = false, bilangan: (id: number) => number = () => 1): void {
     this.henti(false);
+    this.bilangan = bilangan;
     this.berturutan = berturutan;
     this.giliran = [...ids];
     this.seterusnya();
   }
 
+  /** Tinggalkan baki ulangan dan terus ke doa berikutnya. */
+  langkau(): void {
+    if (this.adaSeterusnya) this.seterusnya();
+  }
+
+  private tamat(el: HTMLAudioElement): void {
+    if (this.ulangan >= this.jumlahUlangan) {
+      this.seterusnya();
+      return;
+    }
+    this.ulangan += 1;
+    this.emit();
+    el.currentTime = 0;
+    this.mulakan(el);
+  }
+
   private seterusnya(): void {
     this.lepas();
+    this.ulangan = 1;
     const id = this.giliran.shift();
     if (id === undefined) {
       this.henti();
@@ -43,10 +76,11 @@ export class Pemain {
     }
 
     try {
-      const el = new Audio(`/audio/${id}.mp3`);
+      const diulang = this.bilangan(id) > 1 && RAKAMAN_ULANG.has(id);
+      const el = new Audio(`/audio/${diulang ? 'ulang/' : ''}${id}.mp3`);
       el.playbackRate = this.kelajuan();
       el.onended = () => {
-        this.seterusnya();
+        this.tamat(el);
       };
       el.onerror = () => {
         this.gagal();
@@ -112,6 +146,7 @@ export class Pemain {
     this.giliran = [];
     this.lepas();
     this.idSemasa = null;
+    this.ulangan = 1;
     this.berturutan = false;
     this.dijeda = false;
     this.ralat = false;
